@@ -1,0 +1,3812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>AITMAD WhatsApp Web — Powered by اعتماد</title>
+<style>
+  :root {
+    --wa-green: #25d366;
+    --wa-green-dark: #00a884;
+    --wa-teal: #075e54;
+    --wa-bg: #0b141a;
+    --wa-panel: #111b21;
+    --wa-hdr: #202c33;
+    --wa-input-bg: #2a3942;
+    --wa-hover: #202c33;
+    --wa-border: rgba(255,255,255,0.08);
+    --wa-text: #e9edef;
+    --wa-muted: #8696a0;
+    --wa-out: #005c4b;
+    --wa-in: #202c33;
+    --wa-blue: #53bdeb;
+    --wa-danger: #ef4444;
+    --wa-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    --doodle-opacity: 0.06;
+  }
+  body.light {
+    --wa-bg: #efeae2;
+    --wa-panel: #ffffff;
+    --wa-hdr: #f0f2f5;
+    --wa-input-bg: #ffffff;
+    --wa-hover: #f5f6f6;
+    --wa-border: rgba(0,0,0,0.08);
+    --wa-text: #111b21;
+    --wa-muted: #667781;
+    --wa-out: #d9fdd3;
+    --wa-in: #ffffff;
+    --doodle-opacity: 0.09;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; height: 100dvh;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--wa-bg); color: var(--wa-text);
+  }
+  .hidden { display: none !important; }
+  button { font-family: inherit; }
+
+  /* ===== AUTH SCREEN ===== */
+  .auth-wrap {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at top left, #0a3c32 0%, #0b141a 55%, #070d11 100%);
+    overflow-y: auto;
+  }
+  .auth-card {
+    width: 100%; max-width: 430px;
+    background: rgba(17,27,33,0.96);
+    border: 1px solid rgba(37,211,102,0.22);
+    border-radius: 22px;
+    padding: 24px 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .auth-brand {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+  }
+  .auth-logo {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, #25d366, #00a884);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 6px 18px rgba(37,211,102,0.35);
+    flex-shrink: 0;
+  }
+  .auth-title { font-size: 19px; font-weight: 800; color: #e9edef; line-height: 1.2; }
+  .auth-sub { font-size: 12px; color: #8696a0; margin-top: 2px; }
+  .auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: #0b141a; padding: 4px; border-radius: 12px; margin-bottom: 16px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .auth-tab {
+    border: none; background: transparent; color: #8696a0;
+    padding: 10px 8px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: 0.18s;
+  }
+  .auth-tab.active {
+    background: #25d366; color: #052613;
+    box-shadow: 0 4px 12px rgba(37,211,102,0.28);
+  }
+  .field-label { display: block; font-size: 12px; font-weight: 600; color: #aebac1; margin: 10px 0 5px; }
+  .field-input {
+    width: 100%; border: 1px solid rgba(255,255,255,0.12);
+    background: #202c33; color: #e9edef;
+    padding: 12px 14px; border-radius: 12px; font-size: 15px; outline: none;
+  }
+  .field-input:focus { border-color: #25d366; }
+  .btn-primary {
+    width: 100%; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #25d366, #00a884);
+    color: #052613; font-size: 15px; font-weight: 800;
+    padding: 13px 16px; margin-top: 14px; cursor: pointer;
+    transition: transform 0.12s, opacity 0.15s;
+  }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-secondary {
+    width: 100%; border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.05); color: #e9edef;
+    font-size: 13.5px; font-weight: 600; padding: 10px 14px;
+    border-radius: 11px; margin-top: 8px; cursor: pointer;
+  }
+  .auth-msg {
+    margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+    font-size: 12.5px; line-height: 1.45;
+    background: rgba(37,211,102,0.1); border: 1px solid rgba(37,211,102,0.3); color: #9af4b9;
+  }
+  .auth-msg.err {
+    background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.38); color: #fca5a5;
+  }
+  .pair-code-box {
+    margin-top: 14px; padding: 16px; border-radius: 14px;
+    background: #0b141a; border: 1.5px dashed rgba(37,211,102,0.55);
+    text-align: center;
+  }
+  .pair-code-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 30px; font-weight: 900; letter-spacing: 4px; color: #25d366;
+    margin: 6px 0 10px;
+  }
+  .auth-foot {
+    margin-top: 16px; text-align: center; font-size: 11px; color: #667781;
+  }
+
+  /* ===== MAIN APP SHELL ===== */
+  .app-shell {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: row;
+    background: var(--wa-bg);
+  }
+  .sidebar {
+    width: 100%; max-width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    background: var(--wa-panel);
+    border-right: 1px solid var(--wa-border);
+    position: relative; z-index: 5;
+  }
+  @media (min-width: 768px) {
+    .sidebar { width: 390px; min-width: 340px; max-width: 420px; }
+  }
+  .app-hdr {
+    height: 58px; flex-shrink: 0; padding: 0 12px;
+    background: var(--wa-hdr);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--wa-border);
+  }
+  .app-hdr-title { font-size: 20px; font-weight: 800; color: var(--wa-green); letter-spacing: -0.2px; }
+  body.light .app-hdr-title { color: #008069; }
+  .icon-btn {
+    border: none; background: transparent; color: var(--wa-text);
+    width: 38px; height: 38px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 19px; cursor: pointer; flex-shrink: 0;
+  }
+  .icon-btn:hover { background: rgba(134,150,160,0.14); }
+  .search-wrap { padding: 8px 12px 6px; background: var(--wa-panel); }
+  .search-box {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--wa-hdr); border-radius: 22px; padding: 8px 14px;
+  }
+  .search-box input {
+    border: none; outline: none; background: transparent; color: var(--wa-text);
+    font-size: 14.5px; width: 100%;
+  }
+  .filter-pills {
+    display: flex; gap: 6px; padding: 4px 12px 8px; overflow-x: auto; flex-shrink: 0;
+  }
+  .filter-pills::-webkit-scrollbar { display: none; }
+  .pill {
+    border: none; background: var(--wa-hdr); color: var(--wa-muted);
+    padding: 6px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pill.active { background: rgba(37,211,102,0.18); color: var(--wa-green); }
+
+  .tab-pane { flex: 1; overflow-y: auto; display: none; flex-direction: column; }
+  .tab-pane.active { display: flex; }
+
+  /* ===== LIST ITEMS ===== */
+  .row-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; cursor: pointer;
+    border-bottom: 1px solid var(--wa-border);
+    transition: background 0.12s;
+  }
+  .row-item:hover, .row-item.selected { background: var(--wa-hover); }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 800; color: #fff;
+    flex-shrink: 0; overflow: hidden;
+  }
+  .avatar.sm { width: 38px; height: 38px; font-size: 14px; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; border-radius: 50%; }
+  .row-body { flex: 1; min-width: 0; }
+  .row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .row-name { font-size: 15.5px; font-weight: 600; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-time { font-size: 11.5px; color: var(--wa-muted); flex-shrink: 0; }
+  .row-time.unread { color: var(--wa-green); font-weight: 700; }
+  .row-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 3px; }
+  .row-prev { font-size: 13.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .unread-badge {
+    background: var(--wa-green); color: #052613; font-size: 11.5px; font-weight: 800;
+    min-width: 20px; height: 20px; border-radius: 999px; padding: 0 6px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .empty-state {
+    padding: 36px 20px; text-align: center; color: var(--wa-muted); font-size: 13.5px; line-height: 1.5;
+  }
+
+  /* ===== STATUS RINGS ===== */
+  .status-ring {
+    width: 52px; height: 52px; border-radius: 50%; padding: 2.5px;
+    background: conic-gradient(var(--wa-green) 0deg 108deg, transparent 108deg 120deg, var(--wa-green) 120deg 228deg, transparent 228deg 240deg, var(--wa-green) 240deg 348deg, transparent 348deg 360deg);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .status-ring.seen { background: rgba(134,150,160,0.6); }
+  .status-ring-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 2px solid var(--wa-panel); overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: #1f2c34; color: #fff; font-weight: 800; font-size: 14px;
+  }
+  .status-ring-inner img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+  .dp-status-ring {
+    width: 52px; height: 52px; border-radius: 50%; padding: 2.5px;
+    background: #25d366; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; cursor: pointer; transition: transform 0.14s ease;
+  }
+  .dp-status-ring:hover { transform: scale(1.06); }
+  .dp-status-ring.seen { background: rgba(134,150,160,0.65); }
+  .dp-status-ring.sm { width: 42px; height: 42px; padding: 2px; }
+  .dp-status-ring .avatar {
+    width: 100% !important; height: 100% !important;
+    border: 2px solid var(--wa-panel); font-size: 14px;
+  }
+  .dp-status-ring.sm .avatar {
+    width: 100% !important; height: 100% !important;
+    border: 2px solid var(--wa-hdr); font-size: 12px;
+  }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px 6px;
+  }
+  .sec-title { font-size: 15px; font-weight: 700; color: var(--wa-text); }
+  .stealth-pill {
+    border: 1px solid rgba(37,211,102,0.35); background: rgba(37,211,102,0.12);
+    color: var(--wa-green); font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    height: 62px; flex-shrink: 0; background: var(--wa-hdr);
+    border-top: 1px solid var(--wa-border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--wa-muted);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 3px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .nav-btn .ni {
+    font-size: 19px; padding: 3px 16px; border-radius: 999px; transition: 0.15s;
+  }
+  .nav-btn.active { color: var(--wa-text); }
+  .nav-btn.active .ni { background: rgba(37,211,102,0.2); }
+
+  /* ===== CHAT THREAD PANE ===== */
+  .chat-pane {
+    flex: 1; display: flex; flex-direction: column; position: relative;
+    background: var(--wa-bg); overflow: hidden;
+  }
+  @media (max-width: 767px) {
+    .chat-pane {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 40;
+      transform: translateX(100%); transition: transform 0.2s ease;
+    }
+    .chat-pane.open { transform: translateX(0); }
+  }
+  .chat-empty-desktop {
+    margin: auto; text-align: center; color: var(--wa-muted); padding: 32px;
+  }
+  .chat-wallpaper {
+    position: absolute; inset: 58px 0 0 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%238696a0' stroke-width='1.5' opacity='0.35'%3E%3Ccircle cx='22' cy='24' r='9'/%3E%3Cpath d='M75 18h20v14H82l-7 6z'/%3E%3Cpath d='M18 82c0-7 14-7 14 0s-14 14-14 14h14'/%3E%3Crect x='76' y='74' width='22' height='16' rx='4'/%3E%3Cpath d='M52 52l6 6-6 6'/%3E%3C/g%3E%3C/svg%3E");
+    opacity: var(--doodle-opacity);
+  }
+  .chat-hdr {
+    height: 58px; flex-shrink: 0; padding: 0 8px 0 6px;
+    background: var(--wa-hdr); display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--wa-border); position: relative; z-index: 10;
+  }
+  .chat-hdr-info { flex: 1; min-width: 0; cursor: pointer; }
+  .chat-hdr-name { font-size: 15.5px; font-weight: 700; color: var(--wa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-hdr-sub { font-size: 11.5px; color: var(--wa-muted); }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 14px 12px 18px;
+    display: flex; flex-direction: column; gap: 4px;
+    position: relative; z-index: 2;
+  }
+  .day-chip {
+    align-self: center; margin: 8px 0;
+    background: rgba(17,27,33,0.82); color: #aebac1;
+    font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 9px;
+  }
+  body.light .day-chip { background: rgba(255,255,255,0.92); color: #54656f; }
+  .bubble {
+    max-width: 82%; padding: 7px 10px 6px; border-radius: 12px;
+    font-size: 14.5px; line-height: 1.42; word-wrap: break-word;
+    position: relative; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+  .bubble.in { align-self: flex-start; background: var(--wa-in); border-top-left-radius: 3px; }
+  .bubble.out { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 3px; }
+  .bubble-sender { font-size: 12px; font-weight: 700; color: var(--wa-green); margin-bottom: 2px; }
+  .bubble-media { margin-bottom: 5px; border-radius: 8px; overflow: hidden; max-width: 260px; }
+  .bubble-media img, .bubble-media video { display: block; width: 100%; max-height: 290px; object-fit: cover; object-position: center; cursor: pointer; }
+  .bubble-meta {
+    display: inline-flex; align-items: center; gap: 4px; float: right;
+    font-size: 10.5px; color: rgba(233,237,239,0.68); margin: 4px 0 -2px 8px;
+  }
+  body.light .bubble-meta { color: rgba(17,27,33,0.55); }
+  .vo-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(37,211,102,0.18); color: #25d366;
+    font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
+  }
+
+  /* ===== VOICE WAVEFORM PLAYER ===== */
+  .vn-player {
+    display: flex; align-items: center; gap: 8px; min-width: 215px; padding: 3px 2px;
+  }
+  .vn-play {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: var(--wa-green); color: #052613; font-size: 14px;
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  }
+  .vn-bars {
+    flex: 1; display: flex; align-items: center; gap: 2px; height: 26px; cursor: pointer;
+  }
+  .vn-bar {
+    flex: 1; min-width: 2px; background: rgba(134,150,160,0.55); border-radius: 2px;
+  }
+  .vn-bar.active { background: var(--wa-blue); }
+  .vn-dur { font-size: 11px; color: var(--wa-muted); flex-shrink: 0; }
+
+  /* ===== COMPOSER ===== */
+  .media-preview-bar {
+    position: relative; z-index: 12; padding: 8px 12px;
+    background: var(--wa-hdr); border-top: 1px solid var(--wa-border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .composer-bar {
+    position: relative; z-index: 12; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: flex-end; gap: 7px;
+  }
+  .composer-pill {
+    flex: 1; min-height: 46px; background: var(--wa-input-bg);
+    border-radius: 24px; padding: 4px 8px;
+    display: flex; align-items: center; gap: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .composer-pill input {
+    flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+    color: var(--wa-text); font-size: 15.5px; padding: 8px 4px;
+  }
+  .vo-btn {
+    width: 29px; height: 29px; border-radius: 50%;
+    border: 1.6px solid var(--wa-muted); background: transparent;
+    color: var(--wa-muted); font-size: 13px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: 0.15s;
+  }
+  .vo-btn.on {
+    background: var(--wa-green); border-color: var(--wa-green); color: #052613;
+    box-shadow: 0 0 12px rgba(37,211,102,0.55);
+  }
+  .send-fab {
+    width: 46px; height: 46px; border-radius: 50%; border: none;
+    background: var(--wa-green-dark); color: #fff; font-size: 20px;
+    cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.3); user-select: none;
+  }
+  .vo-hold-popup {
+    position: absolute; right: 10px; bottom: 64px; z-index: 30;
+    background: #1f2c34; border: 1px solid rgba(37,211,102,0.5);
+    border-radius: 14px; padding: 9px 14px; box-shadow: var(--wa-shadow);
+    display: flex; align-items: center; gap: 8px; cursor: pointer; color: #e9edef;
+    font-size: 13.5px; font-weight: 700;
+  }
+  .emoji-tray {
+    position: absolute; left: 10px; right: 10px; bottom: 62px; z-index: 25;
+    background: var(--wa-hdr); border: 1px solid var(--wa-border);
+    border-radius: 16px; padding: 10px; display: flex; flex-wrap: wrap; gap: 6px;
+    box-shadow: var(--wa-shadow);
+  }
+  .emoji-tray button {
+    border: none; background: transparent; font-size: 22px; cursor: pointer;
+    padding: 4px 6px; border-radius: 8px;
+  }
+  .emoji-tray button:hover { background: rgba(134,150,160,0.18); }
+
+  /* ===== OVERLAYS (STATUS VIEWER / SETTINGS / MODAL) ===== */
+  .overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 120; background: #000;
+    display: none; flex-direction: column;
+  }
+  .overlay.open { display: flex; }
+  .sv-prog { height: 3px; background: rgba(255,255,255,0.22); margin: 8px 10px 4px; border-radius: 99px; overflow: hidden; }
+  .sv-prog-bar { height: 100%; width: 100%; background: #fff; }
+  .sv-head { display: flex; align-items: center; gap: 10px; padding: 6px 12px 10px; }
+  .sv-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; overflow: hidden; }
+  .sv-body img, .sv-body video { max-width: 100%; max-height: 76vh; border-radius: 10px; object-fit: contain; object-position: center; display: block; }
+  .sv-cap { background: rgba(0,0,0,0.6); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14.5px; text-align: center; max-width: 92%; }
+
+  .settings-overlay { background: var(--wa-panel); z-index: 100; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 16px; border-bottom: 1px solid var(--wa-border);
+  }
+  .switch {
+    position: relative; width: 46px; height: 26px; flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #3b4a54;
+    border-radius: 999px; transition: 0.2s;
+  }
+  .slider:before {
+    content: ""; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px;
+    background: #fff; border-radius: 50%; transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--wa-green); }
+  .switch input:checked + .slider:before { transform: translateX(20px); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%);
+    z-index: 300; background: rgba(17,27,33,0.96); color: #e9edef;
+    border: 1px solid rgba(37,211,102,0.4); border-radius: 999px;
+    padding: 9px 18px; font-size: 13px; font-weight: 600;
+    box-shadow: var(--wa-shadow); max-width: 90vw; text-align: center;
+  }
+  .dropdown {
+    position: fixed; top: 54px; right: 10px; z-index: 140;
+    background: var(--wa-hdr); border: 1px solid var(--wa-border);
+    border-radius: 12px; padding: 6px 0; min-width: 190px;
+    box-shadow: var(--wa-shadow); display: none; flex-direction: column;
+  }
+  .dropdown.open { display: flex; }
+  .dropdown button {
+    border: none; background: transparent; color: var(--wa-text);
+    text-align: left; padding: 11px 16px; font-size: 14px; cursor: pointer;
+  }
+  .dropdown button:hover { background: rgba(134,150,160,0.14); }
+
+  /* ===== UNIVERSAL RESPONSIVE AUTO-ADJUST (ALL PHONES, TABLETS & DESKTOPS) ===== */
+  .app-shell {
+    width: 100%; max-width: 1600px; margin: 0 auto;
+    padding-top: env(safe-area-inset-top, 0px);
+    box-shadow: 0 0 40px rgba(0,0,0,0.45);
+  }
+  .bubble { max-width: min(84%, 560px); }
+  .bubble-media { max-width: min(280px, 68vw); }
+  @media (max-width: 380px) {
+    .app-hdr { height: 52px; padding: 0 8px; }
+    .app-hdr-title { font-size: 17px; }
+    .row-item { padding: 9px 10px; gap: 9px; }
+    .avatar { width: 42px; height: 42px; font-size: 14px; }
+    .status-ring { width: 46px; height: 46px; }
+    .composer-pill { min-height: 42px; padding: 2px 5px; gap: 2px; }
+    .composer-pill input { font-size: 14px; padding: 6px 2px; }
+    .send-fab { width: 42px; height: 42px; font-size: 18px; }
+    .vo-btn { width: 26px; height: 26px; font-size: 11.5px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 16px; }
+    .vn-player { min-width: 185px; }
+    .bottom-nav { height: 56px; }
+    .nav-btn { font-size: 10.5px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .sidebar { width: 320px; min-width: 280px; }
+    #backToChatsBtn { display: none; }
+    .bubble { max-width: 76%; }
+  }
+  @media (min-width: 1024px) {
+    .sidebar { width: 380px; min-width: 340px; max-width: 420px; }
+    #backToChatsBtn { display: none; }
+    .bubble { max-width: 65%; }
+    .chat-messages { padding: 18px 6%; }
+    .composer-bar { padding: 8px 5%; }
+  }
+  @media (min-width: 1440px) {
+    .sidebar { width: 420px; }
+    .bubble { max-width: 58%; }
+  }
+
+  /* ===== ROCK-SOLID FULL-HEIGHT MOBILE LAYOUT (NO FLOATING BOTTOM NAV / NO STUCK SCROLL) ===== */
+  html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; }
+  .app-shell {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 100%; height: 100dvh;
+    overflow: hidden;
+  }
+  .sidebar {
+    flex: 1 1 auto;
+    height: 100%; min-height: 0; max-height: 100%;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .tab-pane {
+    flex: 1 1 0%; min-height: 0; width: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .bottom-nav {
+    flex-shrink: 0; width: 100%;
+    z-index: 25;
+  }
+  @media (max-width: 767px) {
+    .sidebar { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      height: calc(60px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .tab-pane {
+      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (min-width: 768px) {
+    .sidebar { flex: 0 0 360px; }
+    .bottom-nav { position: relative; }
+    .tab-pane { padding-bottom: 0; }
+  }
+
+  /* ===== BUGFIXES FOR ALL 4 SCREENSHOTS (ANDROID WEBVIEW + MOBILE + DESKTOP) ===== */
+  /* Bug 1: Full-screen Status Viewer (never clipped to top quarter!) */
+  .overlay {
+    display: none;
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+    width: 100% !important; height: 100% !important; height: 100dvh !important;
+    z-index: 9990 !important;
+    overflow: hidden;
+    flex-direction: column;
+  }
+  .overlay.open { display: flex !important; }
+  #svOverlay { background: #000 !important; z-index: 9995 !important; }
+  .sv-body {
+    flex: 1 1 0% !important; min-height: 0 !important;
+    width: 100% !important; height: 100% !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto;
+  }
+
+  /* Bug 2 + Pancake Fix: NEVER let bubbles or list rows shrink inside flex-column! */
+  .bubble, .day-chip, .row-item, .sec-head, .toggle-row, .app-hdr, .chat-hdr, .search-wrap, .filter-pills, .media-preview-bar, .composer-bar {
+    flex: 0 0 auto !important;
+    flex-shrink: 0 !important;
+  }
+  .bubble {
+    height: auto !important;
+    min-height: 30px !important;
+    max-width: min(86%, 540px) !important;
+    overflow: visible !important;
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    box-sizing: border-box !important;
+  }
+  .vn-player {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    width: min(228px, 62vw) !important;
+    max-width: 100% !important;
+    gap: 7px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .bubble-meta {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 3px !important;
+    white-space: nowrap !important;
+  }
+  .vn-play { width: 32px !important; height: 32px !important; font-size: 13px !important; flex-shrink: 0; }
+  .vn-bars { min-width: 0 !important; overflow: hidden; }
+  .vn-dur { font-size: 10.5px !important; white-space: nowrap; flex-shrink: 0; }
+
+  /* Bug 3: Chat Composer Bar ALWAYS pinned visibly at bottom on ALL phones! */
+  @media (max-width: 767px) {
+    .chat-pane {
+      position: fixed !important;
+      top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+      width: 100% !important; height: 100% !important; height: 100dvh !important;
+      display: flex !important; flex-direction: column !important;
+      z-index: 60 !important;
+      overflow: hidden !important;
+    }
+    .chat-hdr { flex: 0 0 58px !important; }
+    .chat-messages {
+      flex: 1 1 0% !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 10px 14px !important;
+    }
+    .media-preview-bar { flex-shrink: 0 !important; }
+    .composer-bar {
+      flex-shrink: 0 !important;
+      position: relative !important;
+      z-index: 20 !important;
+      background: rgba(11,20,26,0.92);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    body.light .composer-bar { background: rgba(240,242,245,0.96); }
+  }
+
+  /* ===== 5 DISTINCT BACKGROUND THEMES ===== */
+  body[data-theme="aurora"] {
+    --wa-bg: #081221;
+    --wa-panel: #0d1b30;
+    --wa-hdr: #132542;
+    --wa-input-bg: #1b3154;
+    --wa-out: #0f4c5c;
+    --wa-in: #162947;
+    --wa-green: #2dd4bf;
+    --wa-green-dark: #14b8a6;
+  }
+  body[data-theme="aurora"] .chat-wallpaper {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(45,212,191,0.22), transparent 45%),
+      radial-gradient(circle at 82% 72%, rgba(99,102,241,0.26), transparent 50%),
+      linear-gradient(160deg, #07111f 0%, #0d1f3a 55%, #091326 100%);
+  }
+  body[data-theme="forest"] {
+    --wa-bg: #071712;
+    --wa-panel: #0b221a;
+    --wa-hdr: #113026;
+    --wa-input-bg: #183d30;
+    --wa-out: #14532d;
+    --wa-in: #122d24;
+    --wa-green: #34d399;
+    --wa-green-dark: #10b981;
+  }
+  body[data-theme="forest"] .chat-wallpaper {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(52,211,153,0.2), transparent 48%),
+      radial-gradient(circle at 80% 80%, rgba(16,185,129,0.18), transparent 50%),
+      linear-gradient(170deg, #06150f 0%, #0c261d 55%, #071913 100%);
+  }
+  body[data-theme="sunset"] {
+    --wa-bg: #180c14;
+    --wa-panel: #23121d;
+    --wa-hdr: #2f1826;
+    --wa-input-bg: #3e2032;
+    --wa-out: #7c2d12;
+    --wa-in: #2b1623;
+    --wa-green: #fb923c;
+    --wa-green-dark: #ea580c;
+  }
+  body[data-theme="sunset"] .chat-wallpaper {
+    opacity: 1;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(251,146,60,0.22), transparent 46%),
+      radial-gradient(circle at 78% 75%, rgba(219,39,119,0.24), transparent 52%),
+      linear-gradient(160deg, #160a12 0%, #2a1122 52%, #1d0d16 100%);
+  }
+  body[data-theme="light"] {
+    --wa-bg: #efeae2;
+    --wa-panel: #ffffff;
+    --wa-hdr: #f0f2f5;
+    --wa-input-bg: #ffffff;
+    --wa-hover: #f5f6f6;
+    --wa-border: rgba(0,0,0,0.08);
+    --wa-text: #111b21;
+    --wa-muted: #667781;
+    --wa-out: #d9fdd3;
+    --wa-in: #ffffff;
+    --wa-green: #00a884;
+    --wa-green-dark: #008069;
+  }
+  body.has-custom-bg .chat-wallpaper {
+    opacity: 1 !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+  }
+  .theme-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 14px;
+  }
+  .theme-card {
+    border: 2px solid var(--wa-border); border-radius: 14px; padding: 10px;
+    cursor: pointer; background: var(--wa-hdr); transition: 0.15s;
+  }
+  .theme-card.active { border-color: var(--wa-green); box-shadow: 0 0 12px rgba(37,211,102,0.35); }
+  .theme-swatch { height: 54px; border-radius: 9px; margin-bottom: 7px; }
+  .theme-name { font-size: 13px; font-weight: 700; color: var(--wa-text); }
+
+  /* Full-screen custom wallpaper across BOTH list & chat views */
+  body.has-custom-bg {
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+  }
+  body.has-custom-bg .app-shell,
+  body.has-custom-bg .list-pane,
+  body.has-custom-bg .chat-pane,
+  body.has-custom-bg .tab-panel,
+  body.has-custom-bg .chat-list {
+    background: transparent !important;
+  }
+  body.has-custom-bg .app-hdr,
+  body.has-custom-bg .chat-hdr,
+  body.has-custom-bg .bottom-nav,
+  body.has-custom-bg .composer-wrap {
+    background: rgba(11, 20, 26, 0.72) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  body.light.has-custom-bg .app-hdr,
+  body.light.has-custom-bg .chat-hdr,
+  body.light.has-custom-bg .bottom-nav,
+  body.light.has-custom-bg .composer-wrap {
+    background: rgba(255, 255, 255, 0.78) !important;
+  }
+  body.has-custom-bg .chat-item,
+  body.has-custom-bg .row-item {
+    background: rgba(11, 20, 26, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  body.light.has-custom-bg .chat-item,
+  body.light.has-custom-bg .row-item {
+    background: rgba(255, 255, 255, 0.56);
+  }
+  /* Segmented WhatsApp Story Progress Bars */
+  .sv-prog-segs {
+    display: flex; gap: 4px; padding: 8px 10px 4px;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+  }
+  .sv-seg {
+    flex: 1; height: 3px; border-radius: 99px;
+    background: rgba(255,255,255,0.28); overflow: hidden;
+  }
+  .sv-seg-fill {
+    height: 100%; width: 0%; background: #fff; border-radius: 99px;
+  }
+  .sv-seg.done .sv-seg-fill { width: 100% !important; transition: none !important; }
+  .sv-tap-zone {
+    position: absolute; top: 68px; bottom: 0; width: 35%; z-index: 10; cursor: pointer;
+  }
+  .sv-tap-left { left: 0; }
+  .sv-tap-right { right: 0; width: 45%; }
+  /* Animated DP Modal & Info Sheet */
+  .dp-modal {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9998;
+    background: rgba(0,0,0,0.84); display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .dp-modal.open { opacity: 1; pointer-events: auto; }
+  .dp-modal-card {
+    width: min(92vw, 390px); max-height: 86vh; border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column;
+    background: var(--wa-hdr); transform: scale(0.86); transition: transform 0.22s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+  }
+  .dp-modal.open .dp-modal-card { transform: scale(1); }
+  .dp-modal-hdr {
+    padding: 10px 14px; font-weight: 700; font-size: 15px; color: #fff; flex-shrink: 0;
+    background: rgba(0,0,0,0.65); display: flex; justify-content: space-between; align-items: center;
+  }
+  .dp-modal-img-wrap {
+    width: 100%; min-height: 260px; height: min(86vw, 380px); max-height: 74vh; background: #000;
+    display: flex; align-items: center; justify-content: center; font-size: 64px; font-weight: 800; color: #fff; position: relative; overflow: hidden;
+  }
+  .dp-modal-img-wrap img { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block; background: #000; }
+  /* Reply Quote Bar & Bubble Quote */
+  .reply-bar {
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px;
+    background: var(--wa-hdr); border-left: 4px solid var(--wa-green);
+    border-top: 1px solid var(--wa-border);
+  }
+  .reply-bar-body { flex: 1; min-width: 0; }
+  .reply-bar-sender { font-size: 12px; font-weight: 700; color: var(--wa-green); }
+  .reply-bar-text { font-size: 12.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bubble-quote {
+    background: rgba(0,0,0,0.22); border-left: 3px solid var(--wa-green);
+    border-radius: 6px; padding: 4px 8px; margin-bottom: 4px; font-size: 12px;
+  }
+  body.light .bubble-quote { background: rgba(0,0,0,0.06); }
+  .bubble-quote-sender { font-weight: 700; color: var(--wa-green); font-size: 11px; }
+  .bubble-quote-text { color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+  .bubble-reply-btn {
+    border: none; background: transparent; color: var(--wa-muted); cursor: pointer;
+    font-size: 12px; padding: 0 3px; opacity: 0.72;
+  }
+  .bubble-reply-btn:hover { opacity: 1; color: var(--wa-green); }
+  .bubble { transition: transform 0.14s ease; }
+  /* Info Sheet Overlay */
+  .info-overlay { background: var(--wa-bg); transform: translateX(100%); transition: transform 0.24s ease; }
+  .info-overlay.open { transform: translateX(0); display: flex; flex-direction: column; }
+  .info-hero {
+    display: flex; flex-direction: column; align-items: center; padding: 24px 16px 18px;
+    background: var(--wa-hdr); border-bottom: 1px solid var(--wa-border);
+  }
+  .info-hero-dp {
+    width: 116px; height: 116px; border-radius: 50%; overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 800; color: #fff;
+    margin-bottom: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); cursor: pointer;
+  }
+  .info-hero-dp img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; border-radius: 50%; }
+  .info-card {
+    margin: 12px 14px 0; padding: 12px 14px; border-radius: 12px;
+    background: var(--wa-hdr); border: 1px solid var(--wa-border);
+  }
+
+
+  /* Floating WhatsApp Reaction Bar */
+  .react-backdrop {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9996;
+    background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .react-backdrop.open { display: flex; }
+  .react-bar-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    animation: reactPop 0.16s ease-out;
+  }
+  @keyframes reactPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .react-bar {
+    display: flex; align-items: center; gap: 4px; padding: 7px 10px;
+    background: #1f2c34; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; box-shadow: 0 10px 32px rgba(0,0,0,0.55);
+  }
+  body.light .react-bar { background: #fff; border-color: rgba(0,0,0,0.12); }
+  .react-btn {
+    border: none; background: transparent; font-size: 24px; line-height: 1;
+    width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: transform 0.12s;
+  }
+  .react-btn:active, .react-btn:hover { transform: scale(1.22); background: rgba(255,255,255,0.1); }
+  .react-plus {
+    font-size: 20px; font-weight: 700; color: #aebac1;
+    background: rgba(255,255,255,0.08);
+  }
+  .react-more-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 10px;
+    background: #1f2c34; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px; box-shadow: 0 10px 32px rgba(0,0,0,0.55);
+  }
+  body.light .react-more-grid { background: #fff; border-color: rgba(0,0,0,0.12); }
+  .react-more-grid.hidden { display: none; }
+  .bubble-reacts {
+    display: inline-flex; align-items: center; gap: 3px;
+    margin-top: 2px; padding: 1px 6px; border-radius: 999px;
+    background: #1f2c34; border: 1px solid rgba(255,255,255,0.12);
+    font-size: 13px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  body.light .bubble-reacts { background: #fff; border-color: rgba(0,0,0,0.1); }
+
+
+  /* ===== CUSTOM IN-APP MEDIA VIEWERS (NO CHROME/WEBVIEW DEFAULT CONTROLS) ===== */
+  .cm-viewer {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(6,10,13,0.97);
+    display: none; flex-direction: column; touch-action: manipulation;
+  }
+  .cm-viewer.open { display: flex; }
+  .cm-hdr {
+    height: 56px; flex-shrink: 0; padding: 0 10px;
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.8), transparent); color: #fff;
+  }
+  .cm-title { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cm-body {
+    flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative; padding: 10px;
+  }
+  .cm-img-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: auto; }
+  .cm-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: center; display: block; border-radius: 6px; transition: transform 0.18s ease; transform-origin: center center; user-select: none; -webkit-user-drag: none; }
+  .cm-foot {
+    padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(0deg, rgba(0,0,0,0.88), transparent); color: #e9edef;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .cm-controls {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(20,30,36,0.9); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 8px 12px;
+  }
+  .cm-btn {
+    border: none; background: rgba(255,255,255,0.14); color: #fff;
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  }
+  .cm-btn.primary { background: #25d366; color: #052613; font-weight: 800; }
+  .cm-seek {
+    flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.22);
+    position: relative; cursor: pointer; overflow: hidden;
+  }
+  .cm-seek-fill { height: 100%; width: 0%; background: #25d366; border-radius: 99px; }
+  .cm-time { font-size: 11.5px; color: #cbd5e1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cm-speed {
+    border: 1px solid rgba(37,211,102,0.5); background: rgba(37,211,102,0.16); color: #7ef2a6;
+    border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .cm-video-el { width: 100%; max-width: 100%; max-height: 78vh; object-fit: contain; object-position: center; border-radius: 10px; background: #000; display: block; }
+  .cm-vid-card { position: relative; border-radius: 10px; overflow: hidden; background: #000; cursor: pointer; max-width: 260px; }
+  .cm-vid-card video { display: block; width: 100%; max-height: 260px; object-fit: cover; object-position: center; pointer-events: none; }
+  .cm-vid-play-ov {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.32);
+  }
+  .cm-vid-play-ov span {
+    width: 52px; height: 52px; border-radius: 50%; background: rgba(37,211,102,0.92);
+    color: #052613; font-size: 22px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.45); padding-left: 3px;
+  }
+  .cm-music-card {
+    display: flex; align-items: center; gap: 10px; min-width: 220px; max-width: 290px;
+    padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,0.22);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .cm-music-disc {
+    width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#00a884,#25d366);
+    color: #052613; display: flex; align-items: center; justify-content: center; font-size: 16px;
+    flex-shrink: 0; cursor: pointer; font-weight: 800;
+  }
+  .cm-music-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+
+  /* ===== NEW MESSAGE IN-APP POPUP BANNER ===== */
+  .msg-popup {
+    position: fixed;
+    top: calc(10px + env(safe-area-inset-top, 0px));
+    left: 50%;
+    transform: translateX(-50%) translateY(-130%);
+    width: calc(100% - 20px);
+    max-width: 420px;
+    z-index: 10001;
+    background: rgba(17, 27, 33, 0.96);
+    border: 1px solid rgba(37, 211, 102, 0.5);
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.52);
+    color: #e9edef;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.24s ease, opacity 0.2s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  body.light .msg-popup {
+    background: rgba(255, 255, 255, 0.96);
+    color: #111b21;
+  }
+  .msg-popup.open {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .msg-popup-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, #25d366, #00a884);
+    color: #052613; font-size: 15px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .msg-popup-body { flex: 1; min-width: 0; }
+  .msg-popup-sender { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg-popup-prev { font-size: 12.5px; color: var(--wa-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .msg-popup-close {
+    border: none; background: transparent; color: var(--wa-muted);
+    font-size: 16px; width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== AUTH SCREEN (AUTO-LOGIN + OTP + NEW PAIR) ========== -->
+<div class="auth-wrap" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-logo">💬</div>
+      <div>
+        <div class="auth-title">AITMAD WhatsApp Web</div>
+        <div class="auth-sub">Owner: اعتماد • Stealth Status • View-Once</div>
+      </div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabBtnOtp" onclick="switchAuthTab('otp')">Link with OTP</button>
+      <button type="button" class="auth-tab" id="tabBtnPair" onclick="switchAuthTab('pair')">New Pair</button>
+    </div>
+
+    <!-- TAB 1: LOGIN WITH PERSONAL NUMBER + OTP IN WHATSAPP INBOX -->
+    <div id="authPaneOtp">
+      <label class="field-label">WhatsApp Number (with country code)</label>
+      <input class="field-input" id="otpPhone" type="tel" placeholder="e.g. 923001234567" autocomplete="tel" />
+      <button type="button" class="btn-primary" id="btnSendOtp" onclick="requestInboxOtp()">Send OTP to My WhatsApp Inbox</button>
+
+      <div id="otpVerifyBox" class="hidden" style="margin-top:12px;">
+        <label class="field-label">Enter OTP Code from your WhatsApp</label>
+        <input class="field-input" id="otpCode" type="text" inputmode="numeric" placeholder="6-digit OTP" maxlength="8" style="text-align:center;font-size:20px;letter-spacing:4px;font-weight:800;" />
+        <button type="button" class="btn-primary" id="btnVerifyOtp" onclick="verifyInboxOtp()">Verify & Open WhatsApp</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: PAIR NEW WHATSAPP -->
+    <div id="authPanePair" class="hidden">
+      <label class="field-label">WhatsApp Number (with country code)</label>
+      <input class="field-input" id="pairPhone" type="tel" placeholder="e.g. 923001234567" autocomplete="tel" />
+      <label class="field-label">Bot Name (optional)</label>
+      <input class="field-input" id="pairBotName" type="text" placeholder="AITMAD MD BOT" />
+      <label class="field-label">Owner Name (optional)</label>
+      <input class="field-input" id="pairOwnerName" type="text" placeholder="اعتماد" />
+      <button type="button" class="btn-primary" id="btnGetPair" onclick="requestPairCode()">Get Pairing Code</button>
+
+      <div id="pairResultBox" class="pair-code-box hidden">
+        <div style="font-size:12px;color:#aebac1;">WhatsApp → Linked Devices → Link with phone number</div>
+        <div class="pair-code-val" id="pairCodeText">--------</div>
+        <button type="button" class="btn-secondary" onclick="copyPairCode()">Copy Pairing Code</button>
+        <div id="pairWaitStatus" style="font-size:12px;color:#25d366;margin-top:10px;">⏳ Waiting for WhatsApp connection (auto-login enabled)...</div>
+      </div>
+    </div>
+
+    <div id="authMsg" class="auth-msg hidden"></div>
+
+    <div class="auth-foot">
+      AITMAD MD • Powered by اعتماد<br/>
+      Auto-Login • 100% No-Seen Status • View-Once Media
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN WHATSAPP APP SHELL ========== -->
+<div class="app-shell hidden" id="appShell">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <header class="app-hdr">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="avatar sm" id="myAvatar" style="background:linear-gradient(135deg,#25d366,#00a884);cursor:pointer;" onclick="openSettings()">AI</div>
+        <div class="app-hdr-title">WhatsApp</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <button type="button" class="icon-btn" onclick="syncNamesAndRefresh()" title="Sync & Refresh">↻</button>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" title="Light / Dark Theme">🌓</button>
+        <button type="button" class="icon-btn" onclick="openSettings()" title="Settings, Commands & Features">⚙️</button>
+      </div>
+    </header>
+
+    <!-- CHATS TAB -->
+    <div class="tab-pane active" id="pane-chats">
+      <div class="search-wrap">
+        <div class="search-box">
+          <span style="color:var(--wa-muted);">🔍</span>
+          <input id="chatSearch" placeholder="Search chats..." oninput="renderChats()" />
+        </div>
+      </div>
+      <div class="filter-pills">
+        <button type="button" class="pill active" data-f="all" onclick="setChatFilter('all', this)">All</button>
+        <button type="button" class="pill" data-f="unread" onclick="setChatFilter('unread', this)">Unread</button>
+        <button type="button" class="pill" data-f="groups" onclick="setChatFilter('groups', this)">Groups</button>
+      </div>
+      <div id="chatsList" style="flex:1;overflow-y:auto;"></div>
+    </div>
+
+    <!-- UPDATES / STEALTH STATUS TAB -->
+    <div class="tab-pane" id="pane-updates">
+      <div class="sec-head">
+        <span class="sec-title">Status</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="stealth-pill" onclick="loadStatuses(true)">↻ Refresh</button>
+          <span class="stealth-pill" onclick="toast('100% Stealth: No read receipt (seen) sent to WhatsApp!')">🔒 No-Seen</span>
+        </div>
+      </div>
+      <div id="statusList"></div>
+      <div class="sec-head" style="margin-top:8px;">
+        <span class="sec-title">Channels</span>
+      </div>
+      <div id="channelsList"></div>
+    </div>
+
+    <!-- GROUPS TAB -->
+    <div class="tab-pane" id="pane-groups">
+      <div class="sec-head"><span class="sec-title">Groups</span></div>
+      <div id="groupsList"></div>
+    </div>
+
+    <!-- CALLS TAB -->
+    <div class="tab-pane" id="pane-calls">
+      <div class="sec-head"><span class="sec-title">Calls</span></div>
+      <div style="padding:8px 14px;font-size:12px;color:var(--wa-muted);">Note: Live WhatsApp VoIP calling Baileys mein support nahi hai — call button se direct <b>wa.me</b> / Phone dialer khulega.</div>
+      <div id="callsList"></div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-t="chats" onclick="switchNav('chats')"><span class="ni">💬</span><span>Chats</span></button>
+      <button type="button" class="nav-btn" data-t="updates" onclick="switchNav('updates')"><span class="ni">⭕</span><span>Updates</span></button>
+      <button type="button" class="nav-btn" data-t="groups" onclick="switchNav('groups')"><span class="ni">👥</span><span>Groups</span></button>
+      <button type="button" class="nav-btn" data-t="calls" onclick="switchNav('calls')"><span class="ni">📞</span><span>Calls</span></button>
+    </nav>
+  </aside>
+
+  <!-- RIGHT CHAT THREAD PANE -->
+  <main class="chat-pane" id="chatPane">
+    <div class="chat-wallpaper"></div>
+
+    <div id="chatEmptyDesktop" class="chat-empty-desktop">
+      <div style="font-size:52px;margin-bottom:10px;">💬</div>
+      <div style="font-size:20px;font-weight:700;color:var(--wa-text);">AITMAD WhatsApp Web</div>
+      <div style="font-size:13.5px;margin-top:6px;">Select a chat to start messaging, send Voice Notes, Photos, Videos, or View-Once media.</div>
+    </div>
+
+    <header class="chat-hdr hidden" id="chatHdr">
+      <button type="button" class="icon-btn" id="backToChatsBtn" onclick="closeChatPane()">←</button>
+      <div class="avatar sm" id="chatHdrAv">WA</div>
+      <div class="chat-hdr-info" onclick="openChatInfo()">
+        <div class="chat-hdr-name" id="chatHdrName">Chat</div>
+        <div class="chat-hdr-sub" id="chatHdrSub">WhatsApp</div>
+      </div>
+      <button type="button" class="icon-btn" onclick="launchCall('video')" title="Video Call (wa.me)">📹</button>
+      <button type="button" class="icon-btn" onclick="launchCall('voice')" title="Voice Call (tel:)">📞</button>
+      <button type="button" class="icon-btn" onclick="toggleChatMenu(event)" title="Menu">⋮</button>
+    </header>
+
+    <div class="chat-messages hidden" id="chatMessages"></div>
+
+    <!-- Swipe-to-Reply Quote Bar -->
+    <div class="reply-bar hidden" id="replyBar">
+      <div class="reply-bar-body">
+        <div class="reply-bar-sender" id="replyBarSender">Reply</div>
+        <div class="reply-bar-text" id="replyBarText"></div>
+      </div>
+      <button type="button" class="icon-btn" onclick="cancelReply()" style="width:30px;height:30px;color:var(--wa-muted);">✕</button>
+    </div>
+
+    <!-- Media Attachment Preview Bar -->
+    <div class="media-preview-bar hidden" id="mediaPreviewBar">
+      <div id="mpThumb" style="width:46px;height:46px;border-radius:8px;overflow:hidden;background:#1f2c34;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">📎</div>
+      <div style="flex:1;min-width:0;">
+        <div id="mpName" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">file</div>
+        <div id="mpSub" style="font-size:11.5px;color:var(--wa-muted);">Ready to send</div>
+      </div>
+      <button type="button" class="vo-btn" id="mpVoBtn" onclick="toggleViewOnce()" title="View-Once (①)">1</button>
+      <button type="button" class="icon-btn" onclick="clearPendingMedia()" style="color:#ef4444;width:32px;height:32px;">✕</button>
+    </div>
+
+    <!-- Long-press Send (2.4s) Popup -->
+    <div class="vo-hold-popup hidden" id="voHoldPopup" onclick="showVoTextLimitInfo()">
+      <span class="vo-btn on" style="width:24px;height:24px;font-size:12px;">1</span>
+      <span>View-Once (Photo/Video/Voice only)</span>
+    </div>
+
+    <!-- Emoji Quick Tray -->
+    <div class="emoji-tray hidden" id="emojiTray"></div>
+
+    <!-- Composer Bar -->
+    <div class="composer-bar hidden" id="composerBar">
+      <div class="composer-pill">
+        <button type="button" class="icon-btn hidden" id="vnCancelBtn" onclick="cancelVoiceRec()" style="color:#ef4444;width:32px;height:32px;font-size:17px;">🗑</button>
+        <div id="vnStatusBox" class="hidden" style="flex:1;display:flex;align-items:center;gap:8px;padding:0 4px;font-size:14px;font-weight:700;color:#ef4444;">
+          <span style="width:9px;height:9px;border-radius:50%;background:#ef4444;display:inline-block;"></span>
+          <span id="vnTimer">0:00</span>
+          <span style="font-size:11.5px;color:var(--wa-muted);font-weight:500;">Recording...</span>
+        </div>
+        <button type="button" class="icon-btn" id="emojiBtn" onclick="toggleEmojiTray()" style="width:32px;height:32px;font-size:19px;">😊</button>
+        <input id="msgInput" placeholder="Message" autocomplete="off" oninput="syncActionBtn()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();onActionBtnClick();}" />
+        <button type="button" class="vo-btn" id="composerVoBtn" onclick="toggleViewOnce()" title="View-Once (①)">1</button>
+        <label class="icon-btn" id="attachBtn" title="Attach Photo / Video / Audio / Doc" style="width:34px;height:34px;font-size:18px;position:relative;overflow:hidden;cursor:pointer;">📎<input type="file" id="attachFileInput" accept="image/*,video/*,audio/*,application/pdf,*/*" onclick="this.value='';" onchange="onMediaFilePicked(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;" /></label>
+      </div>
+      <button type="button" class="send-fab" id="actionFab"
+        onclick="onActionBtnClick()"
+        onmousedown="startHoldSend()" onmouseup="cancelHoldSend()" onmouseleave="cancelHoldSend()"
+        ontouchstart="startHoldSend()" ontouchend="cancelHoldSend()" ontouchcancel="cancelHoldSend()"
+        title="Voice Note / Hold 2.4s for View-Once">🎤</button>
+    </div>
+  </main>
+</div>
+
+<!-- ========== CHAT 3-DOT MENU ========== -->
+<div class="dropdown" id="chatMenu">
+  <button type="button" onclick="openChatInfo();closeChatMenu();">👤 Chat Info</button>
+  <button type="button" onclick="toggleMuteCurrentChat();closeChatMenu();">🔔 Mute / Unmute</button>
+  <button type="button" onclick="toggleTheme();closeChatMenu();">🌓 Light / Dark Theme</button>
+  <button type="button" onclick="clearCurrentChat();closeChatMenu();" style="color:#fca5a5;">🧹 Clear Chat (Local)</button>
+</div>
+
+<!-- ========== STATUS VIEWER OVERLAY (100% NO-SEEN + DOWNLOAD) ========== -->
+<div class="overlay" id="svOverlay">
+  <div class="sv-prog-segs" id="svProgSegs"></div>
+  <div class="sv-tap-zone sv-tap-left" onclick="svPrev()" title="Previous"></div>
+  <div class="sv-tap-zone sv-tap-right" onclick="svNext()" title="Next"></div>
+  <div class="sv-head">
+    <button type="button" class="icon-btn" style="color:#fff;" onclick="closeStatusViewer()">←</button>
+    <div class="avatar sm" id="svAv" style="background:#1daa61;">ST</div>
+    <div style="flex:1;min-width:0;">
+      <div id="svName" style="font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Status</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="svTime" style="font-size:11.5px;color:rgba(255,255,255,0.75);"></span>
+        <span style="font-size:10px;padding:1px 7px;border-radius:999px;background:rgba(37,211,102,0.2);color:#7ef2a6;border:1px solid rgba(37,211,102,0.45);">No-Seen</span>
+      </div>
+    </div>
+    <button type="button" onclick="downloadCurrentStatus()" title="Download Status" style="border:none;background:rgba(255,255,255,0.18);color:#fff;width:38px;height:38px;border-radius:50%;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;">⬇</button>
+  </div>
+  <div class="sv-body" id="svBody"></div>
+</div>
+
+<!-- ========== SETTINGS / BOT COMMANDS / FEATURES OVERLAY ========== -->
+<div class="overlay settings-overlay" id="settingsOverlay">
+  <header class="app-hdr">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="icon-btn" onclick="closeSettings()">←</button>
+      <div style="font-size:17px;font-weight:700;" id="settingsTitle">Settings</div>
+    </div>
+    <button type="button" class="icon-btn" onclick="refreshSettingsPanel()">↻</button>
+  </header>
+  <div id="settingsBody" style="flex:1;overflow-y:auto;padding-bottom:24px;"></div>
+</div>
+
+<!-- ========== TOAST ========== -->
+<div class="toast hidden" id="toastBox"></div>
+
+<!-- ========== NEW MESSAGE POPUP BANNER ========== -->
+<div class="msg-popup" id="msgPopupBanner" onclick="onMsgPopupClick()">
+  <div class="msg-popup-icon" id="msgPopupIcon">💬</div>
+  <div class="msg-popup-body">
+    <div class="msg-popup-sender" id="msgPopupSender">New Message</div>
+    <div class="msg-popup-prev" id="msgPopupPrev"></div>
+  </div>
+  <button type="button" class="msg-popup-close" onclick="event.stopPropagation();hideMsgPopup()" title="Dismiss">✕</button>
+</div>
+
+<script>
+// =========================================================================
+// CONFIG & STATE
+// =========================================================================
+var DEFAULT_API_BASE = 'https://aitmad-md-bot-v5-production.up.railway.app';
+var API_BASE = (localStorage.getItem('aitmad_api_base') || DEFAULT_API_BASE).replace(/\/+$/, '');
+var WA_TOKEN = localStorage.getItem('aitmad_wa_token') || '';
+var ME = null;
+var CHATS = [];
+var STATUSES = [];
+var ACTIVE_CHAT_JID = '';
+var ACTIVE_CHAT_OBJ = null;
+var ACTIVE_MESSAGES = [];
+var MSG_CACHE = {};
+var CHAT_FILTER = 'all';
+var VIEW_ONCE_MODE = false;
+var PENDING_MEDIA = null;
+var VOICE_REC = null;
+var VOICE_STREAM = null;
+var VOICE_CHUNKS = [];
+var VOICE_TIMER = null;
+var VOICE_SEC = 0;
+var VOICE_START_MS = 0;
+var VOICE_CANCELED = false;
+var HOLD_TIMER = null;
+var HOLD_FIRED = false;
+var PAIR_POLL_TIMER = null;
+var LIVE_POLL_TIMER = null;
+var CURRENT_STATUS_IDX = -1;
+var SETTINGS_MODE = 'main';
+var COMMANDS_CACHE = [];
+var FEATURES_CACHE = [];
+var CURRENT_AUDIO = null;
+var CURRENT_AUDIO_ID = '';
+var _chatsSnapshotReady = false;
+var _prevChatLastSig = {};
+var _notifiedMsgIds = {};
+var _notifiedMsgQueue = [];
+var _msgPopupTimer = null;
+var _msgPopupJid = '';
+var _audioCtx = null;
+var _localNotifPermAsked = false;
+
+/* API URL intentionally hidden from UI */
+if (localStorage.getItem('aitmad_theme') === 'light') document.body.classList.add('light');
+
+var EMOJIS = ['😀','😂','🥰','😍','😘','😎','🤩','🥺','😭','😡','🔥','❤️','💚','💯','👍','🙏','👏','🎉','✅','❌','⚡','💬','🎤','📸','🎬','👀','🤝','✨'];
+(function initEmoji() {
+  var tray = document.getElementById('emojiTray');
+  tray.innerHTML = EMOJIS.map(function(e) {
+    return '<button type="button" onclick="insertEmoji(\'' + e + '\')">' + e + '</button>';
+  }).join('');
+})();
+
+// =========================================================================
+// HELPERS
+// =========================================================================
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+var _toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toastBox');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function() { el.classList.add('hidden'); }, 3000);
+}
+function showAuthMsg(msg, isErr) {
+  var el = document.getElementById('authMsg');
+  el.textContent = msg;
+  el.className = 'auth-msg' + (isErr ? ' err' : '');
+  el.classList.remove('hidden');
+}
+function avatarColor(str) {
+  var palette = ['#00a884','#0ea5e9','#8b5cf6','#ec4899','#f59e0b','#10b981','#6366f1','#ef4444'];
+  var h = 0; var s = String(str || 'WA');
+  for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return palette[h % palette.length];
+}
+
+function getDpUrl(jid) {
+  if (!WA_TOKEN || !jid) return '';
+  return API_BASE + '/api/wa/dp?jid=' + encodeURIComponent(jid) + '&waToken=' + encodeURIComponent(WA_TOKEN);
+}
+function normWaKey(jid) {
+  return String(jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+}
+function findStatusGroupForJid(jid) {
+  if (!jid || String(jid).indexOf('@g.us') !== -1 || String(jid).indexOf('@newsletter') !== -1) return null;
+  if (!STATUS_GROUPS.length && STATUSES.length) groupStatusesBySender();
+  if (!STATUS_GROUPS.length) return null;
+  var key = normWaKey(jid);
+  var raw = String(jid).toLowerCase();
+  var viewed = getViewedStatusMap();
+  for (var gi = 0; gi < STATUS_GROUPS.length; gi++) {
+    var g = STATUS_GROUPS[gi];
+    var gk = normWaKey(g.jid || g.key || '');
+    var gj = String(g.jid || '').toLowerCase();
+    if ((raw && gj && (raw === gj || raw.split('@')[0] === gj.split('@')[0])) || (key && gk && key === gk)) {
+      var hasUnseen = false;
+      for (var ii = 0; ii < g.items.length; ii++) {
+        var it = g.items[ii];
+        var stId = String(it.id || it.diskFile || (gi + '_' + ii));
+        if (!viewed[stId]) { hasUnseen = true; break; }
+      }
+      return { groupIdx: gi, count: g.items.length, seen: !hasUnseen };
+    }
+  }
+  return null;
+}
+function openContactStatus(jid, ev) {
+  if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+  var info = findStatusGroupForJid(jid);
+  if (!info) return;
+  // Mark group items seen locally so ring turns grey like WhatsApp
+  try {
+    var g = STATUS_GROUPS[info.groupIdx];
+    var vm = getViewedStatusMap();
+    if (g && g.items) {
+      for (var i = 0; i < g.items.length; i++) {
+        var k = String(g.items[i].id || g.items[i].diskFile || (info.groupIdx + '_' + i));
+        vm[k] = 1;
+      }
+      localStorage.setItem('wa_local_viewed_statuses', JSON.stringify(vm));
+    }
+  } catch (_) {}
+  openStatusGroup(info.groupIdx, 0);
+  renderChats();
+  updateChatHdrStatusRing();
+}
+function updateChatHdrStatusRing() {
+  var av = document.getElementById('chatHdrAv');
+  if (!av) return;
+  var parent = av.parentNode;
+  var wrap = document.getElementById('chatHdrAvRing');
+  var info = findStatusGroupForJid(ACTIVE_CHAT_JID);
+  if (info) {
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'chatHdrAvRing';
+      parent.insertBefore(wrap, av);
+      wrap.appendChild(av);
+    }
+    wrap.className = 'dp-status-ring sm' + (info.seen ? ' seen' : '');
+    wrap.title = 'View Status (' + info.count + ')';
+    wrap.onclick = function(ev) { openContactStatus(ACTIVE_CHAT_JID, ev); };
+  } else if (wrap) {
+    wrap.className = '';
+    wrap.title = '';
+    wrap.onclick = null;
+  }
+}
+function renderAvatarHtml(cls, title, jid, fallbackText) {
+  var ini = fallbackText || String(title || 'WA').replace(/[^a-zA-Z0-9\u0600-\u06FF ]/g, '').trim().slice(0, 2).toUpperCase() || 'WA';
+  var bg = avatarColor(title || jid || 'WA');
+  var dpUrl = getDpUrl(jid);
+  var stInfo = findStatusGroupForJid(jid);
+  var clickAttr = stInfo
+    ? ('onclick="openContactStatus(this.dataset.jid,event)" title="View Status (' + stInfo.count + ')"')
+    : 'onclick="event.stopPropagation();openDpModal(this.dataset.jid,this.dataset.title)"';
+  var innerAv = '<div class="' + cls + '" ' + clickAttr + ' data-jid="' + esc(jid || '') + '" data-title="' + esc(title || '') + '" style="background:' + bg + ';position:relative;overflow:hidden;cursor:pointer;">'
+    + '<span>' + esc(ini) + '</span>'
+    + (dpUrl ? ('<img src="' + esc(dpUrl) + '" loading="lazy" alt="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove();" onload="if(!this.naturalWidth)this.remove();" />') : '')
+    + '</div>';
+  if (stInfo) {
+    var ringCls = 'dp-status-ring' + (cls.indexOf('sm') !== -1 ? ' sm' : '') + (stInfo.seen ? ' seen' : '');
+    return '<div class="' + ringCls + '" style="' + buildRingStyle(stInfo.count, stInfo.seen) + '" data-jid="' + esc(jid || '') + '" onclick="openContactStatus(this.dataset.jid,event)" title="View Status (' + stInfo.count + ')">' + innerAv + '</div>';
+  }
+  return innerAv;
+}
+var _voiceRetryTimers = {};
+var _voiceRetryCount = {};
+function scheduleMediaRetry(jid) {
+  if (!jid || _voiceRetryTimers[jid]) return;
+  if ((_voiceRetryCount[jid] || 0) >= 2) return;
+  _voiceRetryCount[jid] = (_voiceRetryCount[jid] || 0) + 1;
+  _voiceRetryTimers[jid] = true;
+  [600, 1800].forEach(function(ms, idx) {
+    setTimeout(function() {
+      if (ACTIVE_CHAT_JID === jid) loadChatThread(jid, true);
+      if (idx === 1) delete _voiceRetryTimers[jid];
+    }, ms);
+  });
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  var d = new Date(Number(ts) < 1e12 ? Number(ts) * 1000 : Number(ts));
+  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+function fmtDay(ts) {
+  if (!ts) return '';
+  var d = new Date(Number(ts) < 1e12 ? Number(ts) * 1000 : Number(ts));
+  var now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Today';
+  var y = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString();
+}
+function absUrl(u) {
+  if (!u) return '';
+  var full = u.indexOf('http') === 0 ? u : (API_BASE + (u.charAt(0) === '/' ? '' : '/') + u);
+  if (WA_TOKEN && full.indexOf(API_BASE) === 0 && full.indexOf('waToken=') === -1) {
+    full += (full.indexOf('?') === -1 ? '?' : '&') + 'waToken=' + encodeURIComponent(WA_TOKEN);
+  }
+  return full;
+}
+function apiFetch(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({}, opts.headers || {});
+  if (WA_TOKEN) {
+    opts.headers['Authorization'] = 'Bearer ' + WA_TOKEN;
+    opts.headers['x-wa-token'] = WA_TOKEN;
+  }
+  var url = API_BASE + (path.charAt(0) === '/' ? '' : '/') + path;
+  return fetch(url, opts);
+}
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  localStorage.setItem('aitmad_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+}
+
+// =========================================================================
+// AUTH: AUTO-LOGIN + OTP IN WHATSAPP INBOX + NEW PAIR
+// =========================================================================
+function switchAuthTab(tab) {
+  document.getElementById('tabBtnOtp').classList.toggle('active', tab === 'otp');
+  document.getElementById('tabBtnPair').classList.toggle('active', tab === 'pair');
+  document.getElementById('authPaneOtp').classList.toggle('hidden', tab !== 'otp');
+  document.getElementById('authPanePair').classList.toggle('hidden', tab !== 'pair');
+  document.getElementById('authMsg').classList.add('hidden');
+}
+
+function tryAutoLogin() {
+  if (!WA_TOKEN) return;
+  apiFetch('/api/wa/me?_=' + Date.now())
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (d && d.ok && (d.authenticated || d.sessionId || d.phone)) {
+        ME = d;
+        enterApp();
+      } else {
+        WA_TOKEN = '';
+        localStorage.removeItem('aitmad_wa_token');
+      }
+    }).catch(function() {});
+}
+
+function requestInboxOtp() {
+  var phone = (document.getElementById('otpPhone').value || '').replace(/\D/g, '');
+  if (phone.length < 10) { showAuthMsg('Valid phone number country code ke saath daalein (e.g. 923001234567).', true); return; }
+  var btn = document.getElementById('btnSendOtp');
+  btn.disabled = true; btn.textContent = 'Checking & sending OTP...';
+  apiFetch('/api/wa/request-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    btn.disabled = false; btn.textContent = 'Send OTP to My WhatsApp Inbox';
+    if (!d || !d.ok) {
+      if (d && d.paired === false) {
+        showAuthMsg((d.error || 'Ye number abhi paired nahi hai.') + ' "New Pair" tab se pair karein.', true);
+        document.getElementById('pairPhone').value = phone;
+      } else {
+        showAuthMsg((d && d.error) ? d.error : 'OTP send failed.', true);
+      }
+      return;
+    }
+    document.getElementById('otpVerifyBox').classList.remove('hidden');
+    showAuthMsg('OTP aap ke personal WhatsApp inbox mein bhej diya gaya hai! Code yahan enter karein.', false);
+    document.getElementById('otpCode').focus();
+  }).catch(function() {
+    btn.disabled = false; btn.textContent = 'Send OTP to My WhatsApp Inbox';
+    showAuthMsg('Server connection error. Check internet or API URL.', true);
+  });
+}
+
+function verifyInboxOtp() {
+  var phone = (document.getElementById('otpPhone').value || '').replace(/\D/g, '');
+  var code = (document.getElementById('otpCode').value || '').replace(/\D/g, '');
+  if (!phone || !code) { showAuthMsg('Phone number aur OTP dono likhein.', true); return; }
+  var btn = document.getElementById('btnVerifyOtp');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+  apiFetch('/api/wa/verify-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone, code: code })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    btn.disabled = false; btn.textContent = 'Verify & Open WhatsApp';
+    if (!d || !d.ok || !d.token) {
+      showAuthMsg((d && d.error) ? d.error : 'Galat ya expired OTP code.', true);
+      return;
+    }
+    WA_TOKEN = d.token;
+    localStorage.setItem('aitmad_wa_token', WA_TOKEN);
+    ME = d;
+    enterApp();
+    toast('Login successful! Welcome back ✓');
+  }).catch(function() {
+    btn.disabled = false; btn.textContent = 'Verify & Open WhatsApp';
+    showAuthMsg('Network error verifying OTP.', true);
+  });
+}
+
+function requestPairCode() {
+  var phone = (document.getElementById('pairPhone').value || '').replace(/\D/g, '');
+  var botName = (document.getElementById('pairBotName').value || '').trim();
+  var ownerName = (document.getElementById('pairOwnerName').value || '').trim();
+  if (phone.length < 10) { showAuthMsg('Valid phone number country code ke saath daalein (e.g. 923001234567).', true); return; }
+  var btn = document.getElementById('btnGetPair');
+  btn.disabled = true; btn.textContent = 'Generating pairing code...';
+  apiFetch('/api/pair', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ phone: phone, botName: botName, ownerName: ownerName })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    btn.disabled = false; btn.textContent = 'Get Pairing Code';
+    if (!d || !d.ok || !d.code) {
+      showAuthMsg((d && d.error) ? d.error : 'Pairing code generate nahi hua.', true);
+      return;
+    }
+    document.getElementById('pairCodeText').textContent = d.code;
+    document.getElementById('pairResultBox').classList.remove('hidden');
+    showAuthMsg('Ye code WhatsApp Linked Devices mein daalein. Link hote hi aap ka WhatsApp khud khul jayega!', false);
+    startPairAutoLoginPoll(d.pairToken, phone);
+  }).catch(function() {
+    btn.disabled = false; btn.textContent = 'Get Pairing Code';
+    showAuthMsg('Server connection error.', true);
+  });
+}
+
+function copyPairCode() {
+  var code = document.getElementById('pairCodeText').textContent || '';
+  if (!code || code === '--------') return;
+  navigator.clipboard.writeText(code).then(function() { toast('Pairing code copied!'); }).catch(function() { toast('Code: ' + code); });
+}
+
+function startPairAutoLoginPoll(pairToken, phone) {
+  if (PAIR_POLL_TIMER) clearInterval(PAIR_POLL_TIMER);
+  if (!pairToken) return;
+  PAIR_POLL_TIMER = setInterval(function() {
+    apiFetch('/api/wa/status?pairToken=' + encodeURIComponent(pairToken) + '&phone=' + encodeURIComponent(phone))
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d && d.ok && d.authenticated && d.token) {
+          clearInterval(PAIR_POLL_TIMER);
+          PAIR_POLL_TIMER = null;
+          WA_TOKEN = d.token;
+          localStorage.setItem('aitmad_wa_token', WA_TOKEN);
+          ME = d;
+          enterApp();
+          toast('WhatsApp Paired & Logged In! 🎉');
+        }
+      }).catch(function() {});
+  }, 2500);
+}
+
+function enterApp() {
+  document.getElementById('authScreen').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  applySavedTheme();
+  var nm = (ME && (ME.botName || ME.ownerName || ME.phone)) || 'AI';
+  document.getElementById('myAvatar').textContent = String(nm).trim().slice(0,2).toUpperCase() || 'AI';
+  try {
+    var cachedChatsRaw = localStorage.getItem(getSessionStorageKey('aitmad_chats_cache'));
+    if (cachedChatsRaw) {
+      var parsedChats = JSON.parse(cachedChatsRaw);
+      if (Array.isArray(parsedChats) && parsedChats.length) {
+        CHATS = parsedChats;
+        renderChats();
+      }
+    }
+  } catch (_) {}
+  loadChats(false);
+  loadStatuses(false);
+  connectWaStream();
+  if (LIVE_POLL_TIMER) clearInterval(LIVE_POLL_TIMER);
+  var _lpTick = 0;
+  LIVE_POLL_TIMER = setInterval(function() {
+    if (document.hidden) return;
+    if (localStorage.getItem('aitmad_auto_refresh') === 'false') return;
+    _lpTick++;
+    var sseLive = Boolean(WA_SSE && WA_SSE.readyState === 1);
+    if (!sseLive || (_lpTick % 4 === 0)) {
+      if (ACTIVE_CHAT_JID) loadChatThread(ACTIVE_CHAT_JID, true);
+      loadChats(true);
+    }
+  }, 1500);
+}
+
+function doLogout() {
+  apiFetch('/api/wa/logout', { method: 'POST' }).catch(function() {});
+  WA_TOKEN = ''; ME = null; CHATS = []; STATUSES = []; ACTIVE_CHAT_JID = '';
+  localStorage.removeItem('aitmad_wa_token');
+  if (LIVE_POLL_TIMER) { clearInterval(LIVE_POLL_TIMER); LIVE_POLL_TIMER = null; }
+  if (WA_SSE) { try { WA_SSE.close(); } catch (_) {} WA_SSE = null; }
+  closeSettings();
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('authScreen').classList.remove('hidden');
+  toast('Logged out.');
+}
+
+// =========================================================================
+// NAV & CHATS
+// =========================================================================
+function switchNav(tab) {
+  document.querySelectorAll('.nav-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.t === tab); });
+  document.querySelectorAll('.tab-pane').forEach(function(p) {
+    var active = (p.id === 'pane-' + tab);
+    p.classList.toggle('active', active);
+    if (active) p.scrollTop = 0;
+  });
+  if (tab === 'updates') { renderStatuses(); renderChannels(); loadStatuses(false); }
+  if (tab === 'groups') renderGroups();
+  if (tab === 'calls') renderCalls();
+}
+
+function setChatFilter(f, btn) {
+  CHAT_FILTER = f;
+  document.querySelectorAll('.filter-pills .pill').forEach(function(p) { p.classList.toggle('active', p === btn); });
+  renderChats();
+}
+
+var _chatsReqInFlight = false;
+var _chatsReqQueued = false;
+function loadChats(silent) {
+  if (_chatsReqInFlight) { _chatsReqQueued = true; return; }
+  _chatsReqInFlight = true;
+  apiFetch('/api/wa/chats?_=' + Date.now()).then(function(r) {
+    if (r.status === 401) { doLogout(); return null; }
+    return r.json();
+  }).then(function(d) {
+    if (!d || !d.ok) return;
+    var _newChats = Array.isArray(d.chats) ? d.chats : [];
+    if (_chatsSnapshotReady) {
+      for (var _ci = 0; _ci < _newChats.length; _ci++) {
+        var _c = _newChats[_ci];
+        if (!_c || !_c.chat || !_c.lastMessage) continue;
+        var _lm = _c.lastMessage;
+        var _sig = String(_lm.id || '') + '|' + String(_lm.ts || '') + '|' + String(_lm.text || '').slice(0, 40);
+        var _prevSig = _prevChatLastSig[_c.chat];
+        _prevChatLastSig[_c.chat] = _sig;
+        if (_prevSig && _prevSig !== _sig && !_lm.fromMe && _c.chat !== ACTIVE_CHAT_JID) {
+          notifyIncomingMessage(
+            _c.chat,
+            _c.title || _lm.senderName || _c.chat.split('@')[0],
+            _lm.text || (_lm.type ? ('[' + _lm.type + ']') : 'New message'),
+            _lm.id || (_c.chat + '|' + (_lm.ts || Date.now()))
+          );
+        }
+      }
+    } else {
+      for (var _si = 0; _si < _newChats.length; _si++) {
+        var _sc = _newChats[_si];
+        if (_sc && _sc.chat && _sc.lastMessage) {
+          _prevChatLastSig[_sc.chat] = String(_sc.lastMessage.id || '') + '|' + String(_sc.lastMessage.ts || '') + '|' + String(_sc.lastMessage.text || '').slice(0, 40);
+        }
+      }
+      _chatsSnapshotReady = true;
+    }
+    CHATS = _newChats;
+    try { localStorage.setItem(getSessionStorageKey('aitmad_chats_cache'), JSON.stringify(CHATS.slice(0, 80))); } catch (_) {}
+    renderChats();
+    renderChannels();
+    renderGroups();
+    renderCalls();
+    bgPrewarmChats(CHATS);
+  }).catch(function() { if (!silent) toast('Failed to load chats.'); }).finally(function() {
+    _chatsReqInFlight = false;
+    if (_chatsReqQueued) { _chatsReqQueued = false; setTimeout(function() { loadChats(true); }, 150); }
+  });
+}
+
+function syncNamesAndRefresh() {
+  toast('Refreshing messages & statuses...');
+  apiFetch('/api/wa/chats/sync-names', { method: 'POST' }).catch(function() {});
+  loadChats(false);
+  if (ACTIVE_CHAT_JID) loadChatThread(ACTIVE_CHAT_JID, false);
+  loadStatuses(true);
+}
+
+function renderChats() {
+  var box = document.getElementById('chatsList');
+  var q = (document.getElementById('chatSearch').value || '').toLowerCase().trim();
+  var list = CHATS.filter(function(c) {
+    // Channels strictly belong in Updates tab — never inside Chats!
+    if (String(c.chat || '').indexOf('@newsletter') !== -1) return false;
+    if (CHAT_FILTER === 'unread' && !(c.unreadCount > 0)) return false;
+    if (CHAT_FILTER === 'groups' && !c.isGroup) return false;
+    if (q) {
+      var hay = ((c.title || '') + ' ' + (c.chat || '') + ' ' + ((c.lastMessage && c.lastMessage.text) || '')).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+  if (!list.length) { box.innerHTML = '<div class="empty-state">No chats found.</div>'; return; }
+  box.innerHTML = list.map(function(c) {
+    var ini = String(c.title || 'WA').replace(/[^a-zA-Z0-9 ]/g,'').trim().slice(0,2).toUpperCase() || 'WA';
+    var prev = (c.lastMessage && c.lastMessage.text) ? c.lastMessage.text : 'Tap to open chat';
+    var tm = c.lastMessage ? fmtTime(c.lastMessage.ts) : '';
+    var cnt = c.unreadCount || 0;
+    var sel = c.chat === ACTIVE_CHAT_JID ? ' selected' : '';
+    return '<div class="row-item' + sel + '" data-jid="' + esc(c.chat) + '" onclick="openChat(this.dataset.jid)">'
+      + renderAvatarHtml('avatar', c.title, c.chat, ini)
+      + '<div class="row-body">'
+      + '<div class="row-top"><span class="row-name">' + esc(c.title || c.chat) + '</span><span class="row-time' + (cnt > 0 ? ' unread' : '') + '">' + esc(tm) + '</span></div>'
+      + '<div class="row-bottom"><span class="row-prev">' + esc(prev) + '</span>' + (cnt > 0 ? '<span class="unread-badge">' + cnt + '</span>' : '') + '</div>'
+      + '</div></div>';
+  }).join('');
+}
+
+function openChat(jid) {
+  ACTIVE_CHAT_JID = jid;
+  ACTIVE_CHAT_OBJ = CHATS.find(function(c) { return c.chat === jid; }) || { chat: jid, title: jid };
+  document.getElementById('chatEmptyDesktop').classList.add('hidden');
+  document.getElementById('chatHdr').classList.remove('hidden');
+  document.getElementById('chatMessages').classList.remove('hidden');
+  document.getElementById('composerBar').classList.remove('hidden');
+  document.getElementById('chatPane').classList.add('open');
+  var t = ACTIVE_CHAT_OBJ.title || jid;
+  document.getElementById('chatHdrName').textContent = t;
+  document.getElementById('chatHdrSub').textContent = ACTIVE_CHAT_OBJ.isGroup ? 'Group chat' : (String(jid).indexOf('@newsletter') !== -1 ? 'Channel' : 'WhatsApp');
+  var av = document.getElementById('chatHdrAv');
+  av.textContent = String(t).replace(/[^a-zA-Z0-9 ]/g,'').trim().slice(0,2).toUpperCase() || 'WA';
+  av.style.background = avatarColor(t);
+  av.style.position = 'relative';
+  av.style.overflow = 'hidden';
+  var hdrDp = getDpUrl(jid);
+  if (hdrDp) {
+    av.innerHTML = '<span>' + esc(av.textContent || t.slice(0, 2).toUpperCase()) + '</span><img src="' + esc(hdrDp) + '" alt="" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove();" onload="if(!this.naturalWidth)this.remove();" />';
+  }
+  updateChatHdrStatusRing();
+  if (MSG_CACHE[jid] && MSG_CACHE[jid].length) {
+    ACTIVE_MESSAGES = MSG_CACHE[jid];
+    renderMessages(false);
+  } else {
+    try {
+      var savedRaw = localStorage.getItem('aitmad_msgcache_' + normWaKey(jid));
+      if (savedRaw) {
+        var parsed = JSON.parse(savedRaw);
+        if (Array.isArray(parsed) && parsed.length) {
+          MSG_CACHE[jid] = parsed;
+          ACTIVE_MESSAGES = parsed;
+          renderMessages(false);
+        } else {
+          ACTIVE_MESSAGES = [];
+          document.getElementById('chatMessages').innerHTML = '';
+        }
+      } else {
+        ACTIVE_MESSAGES = [];
+        document.getElementById('chatMessages').innerHTML = '';
+      }
+    } catch (_) {
+      ACTIVE_MESSAGES = [];
+      document.getElementById('chatMessages').innerHTML = '';
+    }
+  }
+  renderChats();
+  loadChatThread(jid, false);
+}
+
+function closeChatPane() {
+  document.getElementById('chatPane').classList.remove('open');
+}
+
+function loadChatThread(jid, silent) {
+  apiFetch('/api/wa/chats?chat=' + encodeURIComponent(jid) + '&_=' + Date.now())
+    .then(function(r) { return r.ok ? r.json() : null; })
+    .then(function(d) {
+      if (!d || !d.ok) return;
+      var newMsgs = Array.isArray(d.messages) ? d.messages : [];
+      var prevMsgs = MSG_CACHE[jid] || [];
+      var prevSig = prevMsgs.length ? (prevMsgs.length + ':' + (prevMsgs[prevMsgs.length - 1].id || prevMsgs[prevMsgs.length - 1].ts)) : '0';
+      var newSig = newMsgs.length ? (newMsgs.length + ':' + (newMsgs[newMsgs.length - 1].id || newMsgs[newMsgs.length - 1].ts)) : '0';
+      MSG_CACHE[jid] = newMsgs;
+      try { localStorage.setItem('aitmad_msgcache_' + normWaKey(jid), JSON.stringify(newMsgs.slice(-30))); } catch (_) {}
+      if (jid !== ACTIVE_CHAT_JID) return;
+      if (silent && prevSig === newSig) return;
+      ACTIVE_MESSAGES = newMsgs;
+      renderMessages(silent);
+      prefetchRecentVoiceNotes(newMsgs);
+    }).catch(function() {});
+}
+
+function renderMessages(silent) {
+  var box = document.getElementById('chatMessages');
+  var wasAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+  var clearedAt = Number(localStorage.getItem('wa_cleared_' + ACTIVE_CHAT_JID) || 0);
+  var msgs = ACTIVE_MESSAGES.filter(function(m) { return (m.ts || 0) >= clearedAt; });
+  if (!msgs.length) {
+    box.innerHTML = '<div class="empty-state">No messages yet. Send a message, Voice Note, Photo, or Video!</div>';
+    return;
+  }
+  var html = '';
+  var lastDay = '';
+  for (var i = 0; i < msgs.length; i++) {
+    var m = msgs[i];
+    var day = fmtDay(m.ts);
+    if (day && day !== lastDay) { lastDay = day; html += '<div class="day-chip">' + esc(day) + '</div>'; }
+    var cls = m.fromMe ? 'out' : 'in';
+    var url = m.mediaUrl ? absUrl(m.mediaUrl) : '';
+    var mTypeLow = String(m.type || '').toLowerCase();
+    var isVoice = mTypeLow === 'voice' || mTypeLow === 'ptt' || mTypeLow === 'viewonce_voice' || mTypeLow === 'viewonce_audio' || m.ptt || (m.mimetype && (m.mimetype.indexOf('ogg') !== -1 || m.mimetype.indexOf('opus') !== -1) && (mTypeLow === 'audio' || mTypeLow.indexOf('voice') !== -1)) || (String(m.text || '').toLowerCase().indexOf('voice note') !== -1 && mTypeLow !== 'text');
+    var mIdSafe = String(m.id || ('idx_' + i));
+    var qPreview = (m.text || (isVoice ? 'Voice note' : (m.type || 'Message'))).slice(0, 90);
+    var qSender = m.fromMe ? 'You' : (m.senderName || (ACTIVE_CHAT_OBJ && ACTIVE_CHAT_OBJ.title) || 'Contact');
+    html += '<div class="bubble ' + cls + '" data-mid="' + esc(mIdSafe) + '" data-fromme="' + (m.fromMe ? '1' : '0') + '" data-qsender="' + esc(qSender) + '" data-qtext="' + esc(qPreview) + '" ontouchstart="onBubbleTouchStart(event,this)" ontouchmove="onBubbleTouchMove(event,this)" ontouchend="onBubbleTouchEnd(event,this)" oncontextmenu="event.preventDefault();openReactionBarForEl(this);">';
+    if (m.quotedText) {
+      html += '<div class="bubble-quote"><div class="bubble-quote-sender">' + esc(m.quotedSender || 'Message') + '</div><div class="bubble-quote-text">' + esc(m.quotedText) + '</div></div>';
+    }
+    if (!m.fromMe && ACTIVE_CHAT_OBJ && ACTIVE_CHAT_OBJ.isGroup && m.senderName) {
+      html += '<div class="bubble-sender">' + esc(m.senderName) + '</div>';
+    }
+    if ((m.viewOnce || m.isViewOnce || m.type === 'viewonce') && url) {
+      var voLabel = isVoice ? '① View-Once Voice' : ((mTypeLow.indexOf('video') !== -1 || /\.(mp4|webm|mov|mkv|3gp)/i.test(m.mediaFile || '')) ? '① View-Once Video' : ((mTypeLow.indexOf('image') !== -1 || /\.(jpg|jpeg|png|webp|gif)/i.test(m.mediaFile || '')) ? '① View-Once Photo' : '① View-Once'));
+      html += '<div class="vo-badge" style="cursor:pointer;" data-url="' + esc(url) + '" data-type="' + esc(m.type || '') + '" data-name="' + esc(m.senderName || voLabel) + '" data-cap="' + esc(m.text || '') + '" onclick="openMediaOverlay(this.dataset.url,this.dataset.type,this.dataset.name,this.dataset.cap)">' + voLabel + ' • Tap to Open</div>';
+    } else if (m.viewOnce || m.isViewOnce) {
+      var voLabel2 = isVoice ? '① View-Once Voice' : (mTypeLow.indexOf('video') !== -1 ? '① View-Once Video' : (mTypeLow.indexOf('image') !== -1 ? '① View-Once Photo' : '① View-Once'));
+      html += '<div class="vo-badge">' + voLabel2 + '</div>';
+    }
+    if (isVoice && url) {
+      var bid = 'vn_' + i;
+      var bars = '';
+      for (var b = 0; b < 24; b++) {
+        var h = 24 + ((i * 7 + b * 19) % 70);
+        bars += '<span class="vn-bar" style="height:' + h + '%;"></span>';
+      }
+      html += '<div class="vn-player">'
+        + '<button type="button" class="vn-play" id="btn_' + bid + '" data-bid="' + esc(bid) + '" data-url="' + esc(url) + '" onclick="playVoice(this.dataset.bid,this.dataset.url)">▶</button>'
+        + '<div class="vn-bars" id="bars_' + bid + '">' + bars + '</div>'
+        + '<span class="vn-dur" id="dur_' + bid + '">' + (m.duration ? (m.duration + 's') : 'Voice') + '</span>'
+        + '<a href="' + esc(url + (url.indexOf('?')===-1?'?':'&') + 'download=1') + '" download title="Download" style="color:var(--wa-muted);text-decoration:none;font-size:13px;padding:0 2px;flex-shrink:0;">⬇</a></div>';
+    } else if (url && (m.type === 'image' || /\.(jpg|jpeg|png|webp|gif)/i.test(m.mediaFile || ''))) {
+      html += '<div class="bubble-media"><img src="' + esc(url) + '" loading="lazy" data-url="' + esc(url) + '" data-cap="' + esc(m.text || '') + '" onclick="openCustomImageViewer(this.dataset.url,this.dataset.cap)" /></div>';
+    } else if (url && (m.type === 'video' || /\.(mp4|webm|mov|mkv|3gp)/i.test(m.mediaFile || ''))) {
+      html += '<div class="bubble-media"><div class="cm-vid-card" data-url="' + esc(url) + '" data-cap="' + esc(m.text || '') + '" onclick="openCustomVideoPlayer(this.dataset.url,this.dataset.cap)">'
+        + '<video muted playsinline preload="metadata" src="' + esc(url) + '#t=0.2"></video>'
+        + '<div class="cm-vid-play-ov"><span>▶</span></div></div></div>';
+    } else if (isVoice && !url) {
+      var bidW = 'vn_wait_' + i;
+      var barsW = '';
+      for (var bw = 0; bw < 24; bw++) {
+        barsW += '<span class="vn-bar" style="height:' + (24 + ((i * 7 + bw * 19) % 70)) + '%;opacity:.55;"></span>';
+      }
+      html += '<div class="vn-player" onclick="if(ACTIVE_CHAT_JID)loadChatThread(ACTIVE_CHAT_JID,true);">'
+        + '<button type="button" class="vn-play" id="btn_' + bidW + '" title="Tap to reload voice">↻</button>'
+        + '<div class="vn-bars">' + barsW + '</div>'
+        + '<span class="vn-dur">Audio</span></div>';
+      if (ACTIVE_CHAT_JID) scheduleMediaRetry(ACTIVE_CHAT_JID);
+    } else if (url && (mTypeLow === 'audio' || mTypeLow === 'viewonce_audio' || /\.(mp3|m4a|wav|aac|flac|ogg|opus)$/i.test(m.mediaFile || ''))) {
+      var midId = 'mus_' + i;
+      html += '<div class="cm-music-card">'
+        + '<div class="cm-music-disc" id="btn_' + midId + '" data-bid="' + esc(midId) + '" data-url="' + esc(url) + '" onclick="playCustomMusic(this.dataset.bid,this.dataset.url)">▶</div>'
+        + '<div class="cm-music-meta">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">'
+            + '<span style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🎵 Audio</span>'
+            + '<button type="button" class="cm-speed" id="spd_' + midId + '" onclick="cycleVoiceSpeed(this)">1x</button>'
+          + '</div>'
+          + '<div class="cm-seek" onclick="seekCustomAudio(event,\'' + midId + '\')"><div class="cm-seek-fill" id="fill_' + midId + '"></div></div>'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+            + '<span class="cm-time" id="dur_' + midId + '">0:00</span>'
+            + '<a href="' + esc(url + (url.indexOf('?')===-1?'?':'&') + 'download=1') + '" download style="color:var(--wa-muted);text-decoration:none;font-size:12px;">⬇</a>'
+          + '</div>'
+        + '</div></div>';
+    }
+    var txt = m.text || '';
+    if (txt && !(isVoice && (txt === '[Voice Note]' || txt === '[View-Once Voice Note]'))) {
+      html += '<span>' + esc(txt) + '</span>';
+    }
+    var ticks = m.fromMe ? (m.pending ? '<span style="color:#8696a0;font-size:11px;">🕒</span>' : '<span style="color:#53bdeb;font-size:12px;">✓✓</span>') : '';
+    var rList = getReactionsForMsg(ACTIVE_CHAT_JID, mIdSafe);
+    if (rList.length) {
+      html += '<div class="bubble-reacts" onclick="event.stopPropagation();openReactionBarForEl(this.parentNode)">' + rList.map(esc).join(' ') + '</div>';
+    }
+    html += '<span class="bubble-meta"><button type="button" class="bubble-reply-btn" title="Reply" onclick="event.stopPropagation();setReplyFromEl(this.parentNode.parentNode)">↩</button> ' + esc(fmtTime(m.ts)) + ' ' + ticks + '</span><div style="clear:both;"></div>';
+    html += '</div>';
+  }
+  box.innerHTML = html;
+  if (!silent || wasAtBottom) box.scrollTop = box.scrollHeight;
+}
+
+var VOICE_BLOB_CACHE = {};
+var VOICE_INFLIGHT = {};
+var _VOICE_PREFETCHED = {};
+var _VOICE_CACHE_NAME = 'aitmad-voice-cache-v1';
+
+function autoCacheVoiceUrl(u) {
+  if (!u) return Promise.resolve('');
+  if (VOICE_BLOB_CACHE[u]) return Promise.resolve(VOICE_BLOB_CACHE[u]);
+  if (VOICE_INFLIGHT[u]) return VOICE_INFLIGHT[u];
+  _VOICE_PREFETCHED[u] = true;
+  var p = (async function() {
+    // 1) Try persistent browser Cache API first (survives refresh / instant open)
+    if (typeof caches !== 'undefined') {
+      try {
+        var cache = await caches.open(_VOICE_CACHE_NAME);
+        var hit = await cache.match(u);
+        if (hit && hit.ok) {
+          var cBlob = await hit.blob();
+          if (cBlob && cBlob.size > 0) {
+            var cUrl = URL.createObjectURL(cBlob);
+            VOICE_BLOB_CACHE[u] = cUrl;
+            return cUrl;
+          }
+        }
+      } catch (_) {}
+    }
+    // 2) Download once in background and store in BOTH RAM + Cache API
+    var headers = {};
+    if (WA_TOKEN) { headers['Authorization'] = 'Bearer ' + WA_TOKEN; headers['x-wa-token'] = WA_TOKEN; }
+    var resp = await fetch(u, { headers: headers });
+    if (!resp || !resp.ok) return '';
+    if (typeof caches !== 'undefined') {
+      try {
+        var cache2 = await caches.open(_VOICE_CACHE_NAME);
+        await cache2.put(u, resp.clone());
+      } catch (_) {}
+    }
+    var blob = await resp.blob();
+    if (!blob || blob.size === 0) return '';
+    var objUrl = URL.createObjectURL(blob);
+    VOICE_BLOB_CACHE[u] = objUrl;
+    return objUrl;
+  })().catch(function() { return ''; }).finally(function() {
+    delete VOICE_INFLIGHT[u];
+  });
+  VOICE_INFLIGHT[u] = p;
+  return p;
+}
+
+function prefetchRecentVoiceNotes(msgs) {
+  if (!Array.isArray(msgs) || !msgs.length) return;
+  var count = 0;
+  for (var i = msgs.length - 1; i >= 0 && count < 12; i--) {
+    var m = msgs[i];
+    if (!m || !m.mediaUrl) continue;
+    var tp = String(m.type || '').toLowerCase();
+    var isVn = tp === 'voice' || tp === 'ptt' || tp === 'viewonce_voice' || tp === 'audio' || m.ptt;
+    if (!isVn) continue;
+    var full = absUrl(m.mediaUrl);
+    if (!full || _VOICE_PREFETCHED[full] || VOICE_BLOB_CACHE[full]) continue;
+    count++;
+    autoCacheVoiceUrl(full);
+  }
+}
+function playVoice(id, url) {
+  var btn = document.getElementById('btn_' + id);
+  if (CURRENT_AUDIO && CURRENT_AUDIO_ID === id) {
+    if (CURRENT_AUDIO.paused) { CURRENT_AUDIO.play().catch(function(){}); if (btn) btn.textContent = '⏸'; }
+    else { CURRENT_AUDIO.pause(); if (btn) btn.textContent = '▶'; }
+    return;
+  }
+  if (CURRENT_AUDIO) {
+    try { CURRENT_AUDIO.pause(); } catch (_) {}
+    var oldBtn = document.getElementById('btn_' + CURRENT_AUDIO_ID);
+    if (oldBtn) oldBtn.textContent = '▶';
+  }
+  if (!url) { toast('Voice URL missing.'); return; }
+  if (btn) btn.textContent = '⏳';
+
+  function bindAndPlay(srcUrl, isBlob) {
+    var a = new Audio(srcUrl);
+    a.preload = 'auto';
+    CURRENT_AUDIO = a;
+    CURRENT_AUDIO_ID = id;
+    a.ontimeupdate = function() {
+      var barsWrap = document.getElementById('bars_' + id);
+      if (barsWrap && a.duration && isFinite(a.duration)) {
+        var pct = a.currentTime / a.duration;
+        var bars = barsWrap.children;
+        for (var bi = 0; bi < bars.length; bi++) {
+          bars[bi].classList.toggle('active', (bi / Math.max(1, bars.length)) <= pct);
+        }
+      }
+      var durEl = document.getElementById('dur_' + id);
+      if (durEl) {
+        var s = Math.floor(a.currentTime || 0);
+        durEl.textContent = Math.floor(s / 60) + ':' + ((s % 60) < 10 ? '0' : '') + (s % 60);
+      }
+    };
+    a.onended = function() {
+      if (btn) btn.textContent = '▶';
+      var barsWrap = document.getElementById('bars_' + id);
+      if (barsWrap) for (var bi = 0; bi < barsWrap.children.length; bi++) barsWrap.children[bi].classList.remove('active');
+    };
+    a.onerror = function() {
+      if (!isBlob) {
+        // Fallback: fetch with auth headers as Blob URL for strict Android WebViews
+        fetchWithBlobFallback();
+      } else {
+        if (btn) btn.textContent = '▶';
+        toast('Audio play nahi hua — download (⬇) try karein.');
+      }
+    };
+    a.play().then(function() {
+      if (btn) btn.textContent = '⏸';
+    }).catch(function() {
+      if (!isBlob) fetchWithBlobFallback();
+      else { if (btn) btn.textContent = '▶'; toast('Audio play blocked — tap play again ya ⬇ download karein.'); }
+    });
+  }
+
+  function fetchWithBlobFallback() {
+    var headers = {};
+    if (WA_TOKEN) { headers['Authorization'] = 'Bearer ' + WA_TOKEN; headers['x-wa-token'] = WA_TOKEN; }
+    fetch(url, { headers: headers }).then(function(r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.blob();
+    }).then(function(blob) {
+      var objUrl = URL.createObjectURL(blob);
+      VOICE_BLOB_CACHE[url] = objUrl;
+      bindAndPlay(objUrl, true);
+    }).catch(function(err) {
+      if (btn) btn.textContent = '▶';
+      toast('Voice load failed (' + (err && err.message ? err.message : 'network') + ') — ⬇ try karein.');
+    });
+  }
+
+  if (VOICE_BLOB_CACHE[url]) {
+    bindAndPlay(VOICE_BLOB_CACHE[url], true);
+  } else {
+    autoCacheVoiceUrl(url).then(function(localUrl) {
+      if (localUrl) bindAndPlay(localUrl, true);
+      else bindAndPlay(url, false);
+    });
+  }
+}
+
+// =========================================================================
+// COMPOSER: TEXT, VOICE (OGG/Opus), PHOTO, VIDEO, DOC & ① VIEW-ONCE
+// =========================================================================
+function toggleEmojiTray() { document.getElementById('emojiTray').classList.toggle('hidden'); }
+function insertEmoji(e) {
+  var inp = document.getElementById('msgInput');
+  inp.value += e;
+  syncActionBtn();
+  inp.focus();
+}
+function toggleViewOnce() {
+  VIEW_ONCE_MODE = !VIEW_ONCE_MODE;
+  ['composerVoBtn','mpVoBtn'].forEach(function(id) {
+    var b = document.getElementById(id);
+    if (b) b.classList.toggle('on', VIEW_ONCE_MODE);
+  });
+  toast(VIEW_ONCE_MODE ? '① View-Once ON' : 'View-Once OFF');
+}
+function syncActionBtn() {
+  var hasTxt = Boolean((document.getElementById('msgInput').value || '').trim());
+  var hasMedia = Boolean(PENDING_MEDIA && PENDING_MEDIA.base64);
+  var fab = document.getElementById('actionFab');
+  fab.textContent = (hasTxt || hasMedia || (VOICE_REC && VOICE_REC.state === 'recording')) ? '➤' : '🎤';
+}
+function startHoldSend() {
+  cancelHoldSend();
+  HOLD_FIRED = false;
+  var hasTxt = Boolean((document.getElementById('msgInput').value || '').trim());
+  if (!hasTxt || (VOICE_REC && VOICE_REC.state === 'recording')) return;
+  HOLD_TIMER = setTimeout(function() {
+    HOLD_FIRED = true;
+    document.getElementById('voHoldPopup').classList.remove('hidden');
+  }, 2400);
+}
+function cancelHoldSend() { if (HOLD_TIMER) { clearTimeout(HOLD_TIMER); HOLD_TIMER = null; } }
+function onActionBtnClick() {
+  if (HOLD_FIRED) { HOLD_FIRED = false; return; }
+  document.getElementById('voHoldPopup').classList.add('hidden');
+  document.getElementById('emojiTray').classList.add('hidden');
+  if (VOICE_REC && VOICE_REC.state === 'recording') { stopVoiceRec(); return; }
+  if (PENDING_MEDIA && PENDING_MEDIA.base64) { sendPendingMedia(); return; }
+  if ((document.getElementById('msgInput').value || '').trim()) sendText(false);
+  else startVoiceRec();
+}
+function showVoTextLimitInfo() {
+  document.getElementById('voHoldPopup').classList.add('hidden');
+  toast('WhatsApp official ① View-Once sirf Photo, Video aur Voice Note par kaam karta hai — plain text par nahi!');
+}
+function sendText(forceVo) {
+  document.getElementById('voHoldPopup').classList.add('hidden');
+  var inp = document.getElementById('msgInput');
+  var text = (inp.value || '').trim();
+  if (!text || !ACTIVE_CHAT_JID) return;
+  if (forceVo || VIEW_ONCE_MODE) {
+    toast('① View-Once sirf Photo, Video & Voice par supported hai — text normal bheja ja raha hai.');
+    if (VIEW_ONCE_MODE) toggleViewOnce();
+  }
+  var optId = 'opt_' + Date.now();
+  var optMsg = { id: optId, fromMe: true, text: text, type: 'text', ts: Date.now(), pending: true };
+  var targetJid = ACTIVE_CHAT_JID;
+  var rId = REPLY_TO_MSG ? REPLY_TO_MSG.id : '';
+  var rTxt = REPLY_TO_MSG ? REPLY_TO_MSG.text : '';
+  var rSnd = REPLY_TO_MSG ? REPLY_TO_MSG.sender : '';
+  var rFm = REPLY_TO_MSG ? Boolean(REPLY_TO_MSG.fromMe) : false;
+  if (rTxt) { optMsg.quotedText = rTxt; optMsg.quotedSender = rSnd; }
+  ACTIVE_MESSAGES.push(optMsg);
+  MSG_CACHE[targetJid] = ACTIVE_MESSAGES;
+  inp.value = ''; if (REPLY_TO_MSG) cancelReply();
+  syncActionBtn();
+  renderMessages(false);
+  var fab = document.getElementById('actionFab');
+  if (fab) fab.disabled = false;
+  apiFetch('/api/wa/chats/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat: targetJid, text: text, viewOnce: false, replyToId: rId, quotedText: rTxt, quotedSender: rSnd, quotedFromMe: rFm })
+  }).then(function(r) {
+    if (r.status === 401) { doLogout(); throw new Error('Session expired — please login again.'); }
+    return r.text().then(function(raw) {
+      try { return { okHttp: r.ok, status: r.status, data: JSON.parse(raw) }; }
+      catch (_) { return { okHttp: false, status: r.status, data: { ok: false, error: 'Server HTTP ' + r.status } }; }
+    });
+  }).then(function(res) {
+    if (fab) fab.disabled = false;
+    var d = res.data;
+    if (!res.okHttp || !d || !d.ok) {
+      ACTIVE_MESSAGES = ACTIVE_MESSAGES.filter(function(x) { return x.id !== optId; });
+      MSG_CACHE[targetJid] = ACTIVE_MESSAGES;
+      if (ACTIVE_CHAT_JID === targetJid) renderMessages(true);
+      toast((d && d.error) ? d.error : ('Send failed (HTTP ' + res.status + ')'));
+      return;
+    }
+    loadChatThread(targetJid, true);
+    loadChats(true);
+  }).catch(function(err) {
+    if (fab) fab.disabled = false;
+    toast((err && err.message) ? err.message : 'Network error sending message.');
+  });
+}
+function onMediaFilePicked(input) {
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  if (file.size > 24 * 1024 * 1024) { toast('Max file size 24 MB.'); input.value = ''; return; }
+  var reader = new FileReader();
+  reader.onloadend = function() {
+    var dataUrl = String(reader.result || '');
+    var idx = dataUrl.indexOf('base64,');
+    var b64 = idx !== -1 ? dataUrl.slice(idx + 7) : '';
+    PENDING_MEDIA = { base64: b64, mimetype: file.type || 'application/octet-stream', name: file.name || 'media', dataUrl: dataUrl };
+    document.getElementById('mpName').textContent = file.name;
+    document.getElementById('mpSub').textContent = (file.size / 1048576).toFixed(2) + ' MB';
+    var th = document.getElementById('mpThumb');
+    if (file.type.indexOf('image/') === 0) th.innerHTML = '<img src="' + dataUrl + '" style="width:100%;height:100%;object-fit:cover;" />';
+    else if (file.type.indexOf('video/') === 0) th.textContent = '🎬';
+    else if (file.type.indexOf('audio/') === 0) th.textContent = '🎵';
+    else th.textContent = '📄';
+    document.getElementById('mediaPreviewBar').classList.remove('hidden');
+    syncActionBtn();
+  };
+  reader.readAsDataURL(file);
+}
+function clearPendingMedia() {
+  PENDING_MEDIA = null;
+  document.getElementById('attachFileInput').value = '';
+  document.getElementById('mediaPreviewBar').classList.add('hidden');
+  syncActionBtn();
+}
+function sendPendingMedia() {
+  if (!PENDING_MEDIA || !ACTIVE_CHAT_JID) return;
+  var inp = document.getElementById('msgInput');
+  var cap = (inp.value || '').trim();
+  toast((VIEW_ONCE_MODE ? 'Sending ① View-Once ' : 'Sending ') + PENDING_MEDIA.name + '...');
+  apiFetch('/api/wa/chats/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat: ACTIVE_CHAT_JID,
+      mediaBase64: PENDING_MEDIA.base64,
+      mediaMime: PENDING_MEDIA.mimetype,
+      mediaName: PENDING_MEDIA.name,
+      caption: cap,
+      viewOnce: VIEW_ONCE_MODE
+    })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || !d.ok) { toast((d && d.error) || 'Media send failed'); return; }
+    inp.value = '';
+    clearPendingMedia();
+    if (VIEW_ONCE_MODE) toggleViewOnce();
+    toast('Sent ✓');
+    loadChatThread(ACTIVE_CHAT_JID, false);
+    loadChats(true);
+  }).catch(function() { toast('Network error sending media.'); });
+}
+
+// Voice Recorder
+function resetVnUi() {
+  if (VOICE_TIMER) { clearInterval(VOICE_TIMER); VOICE_TIMER = null; }
+  if (VOICE_STREAM) { try { VOICE_STREAM.getTracks().forEach(function(t){t.stop();}); } catch(_){} VOICE_STREAM = null; }
+  VOICE_REC = null; VOICE_CHUNKS = []; VOICE_SEC = 0;
+  document.getElementById('msgInput').classList.remove('hidden');
+  document.getElementById('emojiBtn').classList.remove('hidden');
+  document.getElementById('attachBtn').classList.remove('hidden');
+  document.getElementById('vnStatusBox').classList.add('hidden');
+  document.getElementById('vnCancelBtn').classList.add('hidden');
+  syncActionBtn();
+}
+function requestMicPermissionOnly() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('Mic permission HTTPS ya App WebView mein hi available hai.');
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(s) {
+    try { s.getTracks().forEach(function(t) { t.stop(); }); } catch (_) {}
+    toast('Microphone permission granted! ✅ Ab voice send kar sakte hain.');
+  }).catch(function(err) {
+    var msg = (err && err.name === 'NotAllowedError')
+      ? 'Mic permission denied — Browser/App Settings mein Microphone allow karein.'
+      : ('Mic error: ' + ((err && err.message) || 'unavailable'));
+    toast(msg);
+  });
+}
+function startVoiceRec() {
+  if (!ACTIVE_CHAT_JID) return;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast('Mic permission HTTPS ya App WebView mein hi available hai.');
+    return;
+  }
+  toast('Requesting microphone...');
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream) {
+    VOICE_STREAM = stream; VOICE_CHUNKS = []; VOICE_CANCELED = false;
+    var mime = MediaRecorder.isTypeSupported('audio/ogg;codecs=opus') ? 'audio/ogg;codecs=opus' : (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '');
+    VOICE_REC = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    VOICE_REC.ondataavailable = function(e) { if (e.data && e.data.size > 0) VOICE_CHUNKS.push(e.data); };
+    VOICE_REC.onstop = function() {
+      var chunks = VOICE_CHUNKS.slice();
+      var chosenMime = (VOICE_REC && VOICE_REC.mimeType) || mime || 'audio/webm';
+      var dur = VOICE_START_MS ? Math.max(1, Math.round((Date.now() - VOICE_START_MS) / 1000)) : 1;
+      var canceled = VOICE_CANCELED;
+      var vo = VIEW_ONCE_MODE;
+      resetVnUi();
+      if (canceled || !chunks.length) return;
+      var blob = new Blob(chunks, { type: chosenMime });
+      var reader = new FileReader();
+      reader.onloadend = function() {
+        var dataUrl = String(reader.result || '');
+        var idx = dataUrl.indexOf('base64,');
+        var b64 = idx !== -1 ? dataUrl.slice(idx + 7) : '';
+        if (!b64) return;
+        toast(vo ? 'Sending ① View-Once Voice...' : 'Converting & sending voice...');
+        apiFetch('/api/wa/chats/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat: ACTIVE_CHAT_JID, audioBase64: b64, mimetype: chosenMime, ptt: true, seconds: dur, viewOnce: vo })
+        }).then(function(r) {
+          if (r.status === 401) { doLogout(); throw new Error('Session expired.'); }
+          return r.text().then(function(raw) {
+            try { return JSON.parse(raw); } catch (_) { return { ok: false, error: 'Server HTTP ' + r.status }; }
+          });
+        }).then(function(d) {
+          if (!d || !d.ok) { toast((d && d.error) || 'Voice note send failed.'); return; }
+          if (VIEW_ONCE_MODE) toggleViewOnce();
+          toast('Voice note sent ✓');
+          loadChatThread(ACTIVE_CHAT_JID, false);
+          loadChats(true);
+        }).catch(function() { toast('Network error sending voice.'); });
+      };
+      reader.readAsDataURL(blob);
+    };
+    VOICE_REC.start(250);
+    VOICE_START_MS = Date.now();
+    document.getElementById('msgInput').classList.add('hidden');
+    document.getElementById('emojiBtn').classList.add('hidden');
+    document.getElementById('attachBtn').classList.add('hidden');
+    document.getElementById('vnStatusBox').classList.remove('hidden');
+    document.getElementById('vnCancelBtn').classList.remove('hidden');
+    document.getElementById('vnTimer').textContent = '0:00';
+    VOICE_TIMER = setInterval(function() {
+      VOICE_SEC++;
+      document.getElementById('vnTimer').textContent = Math.floor(VOICE_SEC/60) + ':' + ((VOICE_SEC%60)<10?'0':'') + (VOICE_SEC%60);
+    }, 1000);
+    syncActionBtn();
+  }).catch(function() { toast('Mic permission denied.'); });
+}
+function stopVoiceRec() { if (VOICE_REC && VOICE_REC.state === 'recording') { VOICE_CANCELED = false; VOICE_REC.stop(); } }
+function cancelVoiceRec() { if (VOICE_REC && VOICE_REC.state === 'recording') { VOICE_CANCELED = true; VOICE_REC.stop(); } else resetVnUi(); }
+
+// =========================================================================
+// STEALTH STATUSES (100% NO-SEEN + DOWNLOAD BUTTON)
+// =========================================================================
+function getViewedStatusMap() {
+  try { return JSON.parse(localStorage.getItem('wa_local_viewed_statuses') || '{}') || {}; } catch (_) { return {}; }
+}
+function loadStatuses(showToastMsg) {
+  apiFetch('/api/wa/statuses?limit=60&_=' + Date.now()).then(function(r) { return r.ok ? r.json() : null; }).then(function(d) {
+    if (d && d.ok && Array.isArray(d.statuses)) {
+      STATUSES = d.statuses;
+      groupStatusesBySender();
+      renderStatuses();
+      renderChats();
+      updateChatHdrStatusRing();
+      if (showToastMsg) toast('Statuses updated (' + STATUSES.length + ' • No-Seen)');
+    }
+  }).catch(function() {});
+}
+var STATUS_GROUPS = [];
+var CURRENT_GROUP_IDX = -1;
+var CURRENT_ITEM_IDX = 0;
+var SV_TIMER = null;
+
+function groupStatusesBySender() {
+  var map = {};
+  var order = [];
+  for (var i = 0; i < STATUSES.length; i++) {
+    var it = STATUSES[i];
+    if (!it) continue;
+    var key = String(it.participant || it.senderNumber || it.sender || ('st_' + i)).trim();
+    if (!map[key]) {
+      map[key] = { key: key, sender: it.sender || it.pushName || 'Status', jid: it.participant || (it.senderNumber ? (it.senderNumber + '@s.whatsapp.net') : ''), items: [] };
+      order.push(map[key]);
+    }
+    map[key].items.push(it);
+    if (it.sender && it.sender.indexOf('Channel •') !== 0 && it.sender !== 'Channel Status') {
+      map[key].sender = it.sender;
+    }
+  }
+  // Sort each group's items oldest->newest like real WhatsApp stories
+  for (var g = 0; g < order.length; g++) {
+    order[g].items.sort(function(a, b) { return (a.time || a.ts || 0) - (b.time || b.ts || 0); });
+  }
+  STATUS_GROUPS = order;
+  return order;
+}
+
+function buildRingStyle(count, seen) {
+  if (count <= 1) return '';
+  var col = seen ? 'rgba(134,150,160,0.65)' : '#25d366';
+  var seg = 360 / count;
+  var gap = Math.min(8, seg * 0.14);
+  var stops = [];
+  for (var i = 0; i < count; i++) {
+    var a = (i * seg).toFixed(1);
+    var b = ((i + 1) * seg - gap).toFixed(1);
+    var c = ((i + 1) * seg).toFixed(1);
+    stops.push(col + ' ' + a + 'deg ' + b + 'deg, transparent ' + b + 'deg ' + c + 'deg');
+  }
+  return 'background: conic-gradient(' + stops.join(',') + ') !important;';
+}
+
+function renderStatuses() {
+  var box = document.getElementById('statusList');
+  if (!STATUSES.length) {
+    box.innerHTML = '<div class="empty-state">No statuses yet. Incoming WhatsApp statuses appear here automatically (100% No-Seen).</div>';
+    return;
+  }
+  var groups = groupStatusesBySender();
+  box.innerHTML = groups.map(function(g, gi) {
+    var latest = g.items[g.items.length - 1];
+    var nm = g.sender || latest.sender || latest.pushName || 'Status';
+    var url = latest.mediaUrl ? absUrl(latest.mediaUrl) : '';
+    var isVid = url && /\.(mp4|webm|mov|mkv|3gp)/i.test(latest.diskFile || url);
+    var isAud = url && /\.(mp3|ogg|opus|m4a|wav)/i.test(latest.diskFile || url);
+    var isImg = url && !isVid && !isAud;
+    var dpUrl = getDpUrl(g.jid);
+    var inner = isImg ? '<img src="' + esc(url) + '" loading="lazy" />' : (dpUrl ? '<img src="' + esc(dpUrl) + '" loading="lazy" onerror="this.remove();" />' : (isVid ? '▶' : (isAud ? '🎵' : esc(String(nm).slice(0,2).toUpperCase()))));
+    var cntLabel = g.items.length > 1 ? (g.items.length + ' updates • ') : '';
+    return '<div class="row-item" onclick="openStatusGroup(' + gi + ', 0)">'
+      + '<div class="status-ring" style="' + buildRingStyle(g.items.length) + '"><div class="status-ring-inner">' + inner + '</div></div>'
+      + '<div class="row-body"><div class="row-name">' + esc(nm) + '</div>'
+      + '<div class="row-prev">' + esc(cntLabel + fmtDay(latest.time || latest.ts) + ' ' + fmtTime(latest.time || latest.ts)) + (latest.recovered ? ' • ♻ Recovered' : '') + '</div></div></div>';
+  }).join('');
+}
+
+function clearSvTimer() {
+  if (SV_TIMER) { clearTimeout(SV_TIMER); SV_TIMER = null; }
+}
+
+function renderSvProgress(total, activeIdx, durationMs) {
+  var wrap = document.getElementById('svProgSegs');
+  if (!wrap) return;
+  var html = '';
+  for (var i = 0; i < total; i++) {
+    html += '<div class="sv-seg' + (i < activeIdx ? ' done' : '') + '"><div class="sv-seg-fill" id="svFill_' + i + '"></div></div>';
+  }
+  wrap.innerHTML = html;
+  if (durationMs > 0) {
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        var el = document.getElementById('svFill_' + activeIdx);
+        if (el) {
+          el.style.transition = 'width ' + durationMs + 'ms linear';
+          el.style.width = '100%';
+        }
+      });
+    });
+  }
+}
+
+function openMediaOverlay(url, kind, title, caption) {
+  if (!url) return;
+  clearSvTimer();
+  CURRENT_GROUP_IDX = -1;
+  CURRENT_STATUS_IDX = -1;
+  window._directOverlayUrl = url;
+  renderSvProgress(1, 0, 0);
+  document.getElementById('svName').textContent = title || 'View-Once Media';
+  document.getElementById('svTime').textContent = '① Opened inside AITMAD Web';
+  var av = document.getElementById('svAv');
+  av.textContent = '①';
+  av.style.background = '#25d366';
+  var body = '';
+  if (kind === 'video' || /\.(mp4|webm|mov|mkv|3gp)/i.test(url)) body += '<video id="svCustomVid" autoplay playsinline onclick="toggleSvCustomVid()" src="' + esc(url) + '" style="cursor:pointer;"></video>';
+  else if (kind === 'voice' || kind === 'audio' || /\.(ogg|opus|mp3|m4a|wav)/i.test(url)) body += '<div class="cm-music-card" style="width:92%;max-width:340px;"><div class="cm-music-disc" id="btn_sv_ov_aud" onclick="playCustomMusic(\'sv_ov_aud\',this.dataset.url)" data-url="' + esc(url) + '">▶</div><div class="cm-music-meta"><span style="font-size:12.5px;color:#fff;font-weight:700;">🎵 Status Audio</span><div class="cm-seek" onclick="seekCustomAudio(event,\'sv_ov_aud\')"><div class="cm-seek-fill" id="fill_sv_ov_aud"></div></div><span class="cm-time" id="dur_sv_ov_aud">0:00</span></div></div>';
+  else body += '<img src="' + esc(url) + '" />';
+  if (caption && caption.indexOf('[View-Once') !== 0) body += '<div class="sv-cap">' + esc(caption) + '</div>';
+  document.getElementById('svBody').innerHTML = body;
+  document.getElementById('svOverlay').classList.add('open');
+}
+
+function openStatusGroup(groupIdx, itemIdx) {
+  clearSvTimer();
+  var g = STATUS_GROUPS[groupIdx];
+  if (!g || !g.items || !g.items.length) return;
+  var safeIdx = Math.max(0, Math.min(g.items.length - 1, itemIdx || 0));
+  var it = g.items[safeIdx];
+  CURRENT_GROUP_IDX = groupIdx;
+  CURRENT_ITEM_IDX = safeIdx;
+  CURRENT_STATUS_IDX = STATUSES.indexOf(it);
+  document.getElementById('svName').textContent = g.sender || it.sender || 'Status';
+  document.getElementById('svTime').textContent = (safeIdx + 1) + '/' + g.items.length + ' • ' + fmtDay(it.time || it.ts) + ' ' + fmtTime(it.time || it.ts);
+  var av = document.getElementById('svAv');
+  av.textContent = String(g.sender || 'ST').slice(0,2).toUpperCase();
+  av.style.background = avatarColor(g.sender || 'ST');
+  var url = it.mediaUrl ? absUrl(it.mediaUrl) : '';
+  var html = '';
+  var isVid = url && /\.(mp4|webm|mov|mkv|3gp)/i.test(it.diskFile || url);
+  var isAud = url && /\.(mp3|ogg|opus|m4a|wav)/i.test(it.diskFile || url);
+  if (url) {
+    if (isVid) html += '<video id="svActiveVid" autoplay playsinline onclick="toggleSvActiveVid()" src="' + esc(url) + '" style="cursor:pointer;"></video>';
+    else if (isAud) html += '<div class="cm-music-card" style="width:92%;max-width:340px;"><div class="cm-music-disc" id="btn_sv_act_aud" onclick="playCustomMusic(\'sv_act_aud\',this.dataset.url)" data-url="' + esc(url) + '">▶</div><div class="cm-music-meta"><span style="font-size:12.5px;color:#fff;font-weight:700;">🎵 Status Audio</span><div class="cm-seek" onclick="seekCustomAudio(event,\'sv_act_aud\')"><div class="cm-seek-fill" id="fill_sv_act_aud"></div></div><span class="cm-time" id="dur_sv_act_aud">0:00</span></div></div>';
+    else html += '<img src="' + esc(url) + '" />';
+  }
+  if (it.text || it.caption) html += '<div class="sv-cap">' + esc(it.text || it.caption) + '</div>';
+  document.getElementById('svBody').innerHTML = html || '<div class="sv-cap">Status update</div>';
+  document.getElementById('svOverlay').classList.add('open');
+
+  if (isVid) {
+    renderSvProgress(g.items.length, safeIdx, 0);
+    var vEl = document.getElementById('svActiveVid');
+    if (vEl) {
+      vEl.onloadedmetadata = function() {
+        var dur = Math.max(2000, (vEl.duration || 10) * 1000);
+        renderSvProgress(g.items.length, safeIdx, dur);
+      };
+      vEl.onended = function() { svNext(); };
+      vEl.onerror = function() { SV_TIMER = setTimeout(svNext, 4000); };
+    } else {
+      SV_TIMER = setTimeout(svNext, 5000);
+    }
+  } else if (isAud) {
+    renderSvProgress(g.items.length, safeIdx, 0);
+    var aEl = document.getElementById('svActiveAud');
+    if (aEl) {
+      aEl.onloadedmetadata = function() {
+        var dur = Math.max(2000, (aEl.duration || 8) * 1000);
+        renderSvProgress(g.items.length, safeIdx, dur);
+      };
+      aEl.onended = function() { svNext(); };
+      aEl.onerror = function() { SV_TIMER = setTimeout(svNext, 4000); };
+    } else {
+      SV_TIMER = setTimeout(svNext, 5000);
+    }
+  } else {
+    renderSvProgress(g.items.length, safeIdx, 5000);
+    SV_TIMER = setTimeout(svNext, 5000);
+  }
+}
+
+function svNext() {
+  clearSvTimer();
+  if (CURRENT_GROUP_IDX < 0) return;
+  var g = STATUS_GROUPS[CURRENT_GROUP_IDX];
+  if (g && CURRENT_ITEM_IDX + 1 < g.items.length) {
+    openStatusGroup(CURRENT_GROUP_IDX, CURRENT_ITEM_IDX + 1);
+  } else if (CURRENT_GROUP_IDX + 1 < STATUS_GROUPS.length) {
+    openStatusGroup(CURRENT_GROUP_IDX + 1, 0);
+  } else {
+    closeStatusViewer();
+  }
+}
+
+function svPrev() {
+  clearSvTimer();
+  if (CURRENT_GROUP_IDX < 0) return;
+  if (CURRENT_ITEM_IDX > 0) {
+    openStatusGroup(CURRENT_GROUP_IDX, CURRENT_ITEM_IDX - 1);
+  } else if (CURRENT_GROUP_IDX > 0) {
+    var pg = STATUS_GROUPS[CURRENT_GROUP_IDX - 1];
+    openStatusGroup(CURRENT_GROUP_IDX - 1, Math.max(0, pg.items.length - 1));
+  } else {
+    openStatusGroup(0, 0);
+  }
+}
+
+function openStatusViewer(idx) {
+  if (!STATUS_GROUPS.length) groupStatusesBySender();
+  var it = STATUSES[idx];
+  if (!it) return;
+  for (var gi = 0; gi < STATUS_GROUPS.length; gi++) {
+    var ii = STATUS_GROUPS[gi].items.indexOf(it);
+    if (ii !== -1) { openStatusGroup(gi, ii); return; }
+  }
+}
+
+function closeStatusViewer() {
+  clearSvTimer();
+  document.getElementById('svBody').innerHTML = '';
+  document.getElementById('svOverlay').classList.remove('open');
+}
+function downloadCurrentStatus() {
+  if (CURRENT_STATUS_IDX < 0 && window._directOverlayUrl) {
+    var a0 = document.createElement('a');
+    a0.href = window._directOverlayUrl + (window._directOverlayUrl.indexOf('?') === -1 ? '?download=1' : '&download=1');
+    a0.download = 'status-' + Date.now();
+    document.body.appendChild(a0); a0.click(); document.body.removeChild(a0);
+    toast('Downloading media...');
+    return;
+  }
+  var it = STATUSES[CURRENT_STATUS_IDX];
+  if (!it) return;
+  var dl = it.downloadUrl || (it.diskFile ? '/api/media/status/' + encodeURIComponent(it.diskFile) + '?download=1' : '');
+  if (dl) {
+    var a = document.createElement('a');
+    a.href = absUrl(dl);
+    a.download = it.diskFile || ('status-' + Date.now());
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    toast('Downloading status...');
+    return;
+  }
+  var txt = it.text || it.caption || '';
+  if (txt) {
+    var blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+    var obj = URL.createObjectURL(blob);
+    var a2 = document.createElement('a');
+    a2.href = obj; a2.download = 'status-' + Date.now() + '.txt';
+    document.body.appendChild(a2); a2.click(); document.body.removeChild(a2);
+    setTimeout(function() { URL.revokeObjectURL(obj); }, 1500);
+    toast('Text status saved!');
+  }
+}
+
+function renderChannels() {
+  var box = document.getElementById('channelsList');
+  var chans = CHATS.filter(function(c) { return String(c.chat || '').indexOf('@newsletter') !== -1; });
+  if (!chans.length) { box.innerHTML = '<div class="empty-state" style="padding:16px;">No channels found yet.</div>'; return; }
+  box.innerHTML = chans.map(function(c) {
+    return '<div class="row-item" data-jid="' + esc(c.chat) + '" onclick="openChat(this.dataset.jid)">'
+      + renderAvatarHtml('avatar', c.title, c.chat, 'CH')
+      + '<div class="row-body"><div class="row-name">' + esc(c.title || c.chat) + '</div>'
+      + '<div class="row-prev">' + esc((c.lastMessage && c.lastMessage.text) || 'Channel') + '</div></div></div>';
+  }).join('');
+}
+function renderGroups() {
+  var box = document.getElementById('groupsList');
+  var grps = CHATS.filter(function(c) { return c.isGroup; });
+  if (!grps.length) { box.innerHTML = '<div class="empty-state">No groups found yet.</div>'; return; }
+  box.innerHTML = grps.map(function(c) {
+    return '<div class="row-item" data-jid="' + esc(c.chat) + '" onclick="openChat(this.dataset.jid)">'
+      + '<div class="avatar" style="background:#0ea5e9;">👥</div>'
+      + '<div class="row-body"><div class="row-name">' + esc(c.title || c.chat) + '</div>'
+      + '<div class="row-prev">' + esc((c.lastMessage && c.lastMessage.text) || 'Group') + '</div></div></div>';
+  }).join('');
+}
+function renderCalls() {
+  var box = document.getElementById('callsList');
+  var dms = CHATS.filter(function(c) { return !c.isGroup && String(c.chat || '').indexOf('@newsletter') === -1; }).slice(0, 15);
+  if (!dms.length) { box.innerHTML = '<div class="empty-state">No contacts yet.</div>'; return; }
+  box.innerHTML = dms.map(function(c) {
+    var num = String(c.chat || '').split('@')[0].replace(/\D/g, '');
+    return '<div class="row-item">'
+      + renderAvatarHtml('avatar sm', c.title, c.chat, String(c.title || 'WA').slice(0, 2).toUpperCase())
+      + '<div class="row-body"><div class="row-name">' + esc(c.title || c.chat) + '</div><div class="row-prev">+' + esc(num) + '</div></div>'
+      + '<a href="https://wa.me/' + esc(num) + '" target="_blank" class="icon-btn" style="text-decoration:none;" title="Open in WhatsApp">📹</a>'
+      + '<a href="tel:+' + esc(num) + '" class="icon-btn" style="text-decoration:none;" title="Phone Call">📞</a></div>';
+  }).join('');
+}
+
+// =========================================================================
+// CHAT MENU & CALLS
+// =========================================================================
+function toggleChatMenu(ev) { if (ev) ev.stopPropagation(); document.getElementById('chatMenu').classList.toggle('open'); }
+function closeChatMenu() { document.getElementById('chatMenu').classList.remove('open'); }
+document.addEventListener('click', function() { closeChatMenu(); });
+function launchCall(kind) {
+  var num = String(ACTIVE_CHAT_JID || '').split('@')[0].replace(/\D/g, '');
+  if (!num) { toast('Group call launcher not available.'); return; }
+  if (kind === 'video') window.open('https://wa.me/' + num, '_blank');
+  else window.location.href = 'tel:+' + num;
+}
+function openChatInfo() {
+  if (!ACTIVE_CHAT_OBJ) return;
+  toast(ACTIVE_CHAT_OBJ.title + ' • ' + ACTIVE_CHAT_JID);
+}
+function getMutedChatsMap() {
+  try { return JSON.parse(localStorage.getItem('aitmad_muted_chats') || '{}') || {}; } catch (_) { return {}; }
+}
+function isChatMuted(jid) {
+  if (!jid) return false;
+  var m = getMutedChatsMap();
+  return Boolean(m[jid]);
+}
+function toggleMuteCurrentChat() {
+  if (!ACTIVE_CHAT_JID) return;
+  var m = getMutedChatsMap();
+  if (m[ACTIVE_CHAT_JID]) {
+    delete m[ACTIVE_CHAT_JID];
+    localStorage.setItem('aitmad_muted_chats', JSON.stringify(m));
+    toast('Notifications unmuted for this chat.');
+  } else {
+    m[ACTIVE_CHAT_JID] = 1;
+    localStorage.setItem('aitmad_muted_chats', JSON.stringify(m));
+    toast('Notifications muted for this chat.');
+  }
+}
+function clearCurrentChat() {
+  if (!ACTIVE_CHAT_JID) return;
+  localStorage.setItem('wa_cleared_' + ACTIVE_CHAT_JID, String(Date.now()));
+  renderMessages(false);
+  toast('Chat cleared locally.');
+}
+
+// =========================================================================
+// SETTINGS + BOT COMMANDS (ON/OFF) + BOT FEATURES (ON/OFF)
+// =========================================================================
+function openSettings() {
+  SETTINGS_MODE = 'main';
+  document.getElementById('settingsTitle').textContent = 'Settings';
+  document.getElementById('settingsOverlay').classList.add('open');
+  renderSettingsMain();
+}
+function closeSettings() {
+  if (SETTINGS_MODE !== 'main') { SETTINGS_MODE = 'main'; document.getElementById('settingsTitle').textContent = 'Settings'; renderSettingsMain(); return; }
+  document.getElementById('settingsOverlay').classList.remove('open');
+}
+function refreshSettingsPanel() {
+  if (SETTINGS_MODE === 'themes') openThemesSettings();
+  else if (SETTINGS_MODE === 'commands') openCommandsSettings();
+  else if (SETTINGS_MODE === 'features') openFeaturesSettings();
+  else renderSettingsMain();
+}
+function renderSettingsMain() {
+  var nm = (ME && (ME.botName || ME.ownerName)) || 'AITMAD MD BOT';
+  var ph = (ME && (ME.phone || ME.sessionId)) || '';
+  document.getElementById('settingsBody').innerHTML =
+    '<div style="padding:18px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--wa-border);">'
+    + '<div class="avatar" style="width:58px;height:58px;background:linear-gradient(135deg,#25d366,#00a884);">' + esc(String(nm).slice(0,2).toUpperCase()) + '</div>'
+    + '<div><div style="font-size:17px;font-weight:800;">' + esc(nm) + '</div><div style="font-size:13px;color:var(--wa-muted);">+' + esc(ph) + ' • Owner: اعتماد</div></div></div>'
+    + '<div class="row-item" onclick="openCommandsSettings()"><div style="font-size:22px;width:34px;text-align:center;">⚡</div><div class="row-body"><div class="row-name">Bot Commands (ON / OFF)</div><div class="row-prev">Turn any bot command on or off</div></div></div>'
+    + '<div class="row-item" onclick="openFeaturesSettings()"><div style="font-size:22px;width:34px;text-align:center;">🎛</div><div class="row-body"><div class="row-name">Bot Features (ON / OFF)</div><div class="row-prev">Auto-VV, Status View, Typing, AI</div></div></div>'
+    + '<div class="row-item" onclick="openThemesSettings()"><div style="font-size:22px;width:34px;text-align:center;">🎨</div><div class="row-body"><div class="row-name">Themes & Wallpaper</div><div class="row-prev">5 Background Themes + Custom Image</div></div></div>'
+    + '<div class="toggle-row"><div><div style="font-size:14.5px;font-weight:700;">🔄 Auto-Refresh (3 sec)</div><div style="font-size:12px;color:var(--wa-muted);">New messages har 3 second baad khud refresh honge</div></div>'
+    + '<label class="switch"><input type="checkbox" ' + (localStorage.getItem('aitmad_auto_refresh') !== 'false' ? 'checked' : '') + ' onchange="toggleAutoRefresh(this.checked)" /><span class="slider"></span></label></div>'
+    + '<div class="row-item" onclick="requestMicPermissionOnly()"><div style="font-size:22px;width:34px;text-align:center;">🎤</div><div class="row-body"><div class="row-name">Microphone Permission</div><div class="row-prev">Allow mic for Voice Notes</div></div></div>'
+    + '<div class="row-item" onclick="doLogout()"><div style="font-size:22px;width:34px;text-align:center;">🚪</div><div class="row-body"><div class="row-name" style="color:#fca5a5;">Logout</div><div class="row-prev">Sign out of this browser</div></div></div>';
+}
+function toggleAutoRefresh(val) {
+  localStorage.setItem('aitmad_auto_refresh', val ? 'true' : 'false');
+  toast('Auto-Refresh (3s): ' + (val ? 'ON ✅' : 'OFF'));
+}
+function openFeaturesSettings() {
+  SETTINGS_MODE = 'features';
+  document.getElementById('settingsTitle').textContent = 'Bot Features (ON / OFF)';
+  document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Loading features...</div>';
+  apiFetch('/api/wa/settings/get?_=' + Date.now()).then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || !d.ok) { document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Failed to load features.</div>'; return; }
+    FEATURES_CACHE = d.settings || [];
+    document.getElementById('settingsBody').innerHTML = FEATURES_CACHE.map(function(s) {
+      return '<div class="toggle-row"><div><div style="font-size:14.5px;font-weight:700;">' + esc(s.label || s.key) + '</div><div style="font-size:12px;color:var(--wa-muted);">' + esc(s.desc || '') + '</div></div>'
+        + '<label class="switch"><input type="checkbox" ' + (s.value ? 'checked' : '') + ' onchange="toggleFeature(\'' + esc(s.key) + '\',this.checked)" /><span class="slider"></span></label></div>';
+    }).join('');
+  }).catch(function() { document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Network error.</div>'; });
+}
+function toggleFeature(key, val) {
+  apiFetch('/api/wa/settings/set', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: key, value: Boolean(val) })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    toast((d && d.ok) ? (key + ': ' + (val ? 'ON' : 'OFF')) : ((d && d.error) || 'Update failed'));
+  }).catch(function() { toast('Network error.'); });
+}
+function openCommandsSettings() {
+  SETTINGS_MODE = 'commands';
+  document.getElementById('settingsTitle').textContent = 'Bot Commands (ON / OFF)';
+  document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Loading commands...</div>';
+  apiFetch('/api/wa/commands/list?_=' + Date.now()).then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || !d.ok) { document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Failed to load commands.</div>'; return; }
+    COMMANDS_CACHE = d.commands || [];
+    document.getElementById('settingsBody').innerHTML =
+      '<div class="search-wrap"><div class="search-box"><span>🔍</span><input id="cmdFilterInput" placeholder="Search commands..." oninput="renderCmdList()" /></div></div>'
+      + '<div id="cmdToggleList"></div>';
+    renderCmdList();
+  }).catch(function() { document.getElementById('settingsBody').innerHTML = '<div class="empty-state">Network error.</div>'; });
+}
+function renderCmdList() {
+  var box = document.getElementById('cmdToggleList');
+  if (!box) return;
+  var q = ((document.getElementById('cmdFilterInput') && document.getElementById('cmdFilterInput').value) || '').toLowerCase().trim();
+  var list = COMMANDS_CACHE.filter(function(c) {
+    if (!q) return true;
+    return ((c.name || '') + ' ' + (c.category || '') + ' ' + (c.desc || '')).toLowerCase().indexOf(q) !== -1;
+  });
+  box.innerHTML = list.map(function(c) {
+    return '<div class="toggle-row"><div><div style="font-size:14px;font-weight:700;">.' + esc(c.name) + ' <span style="font-size:10.5px;color:var(--wa-muted);font-weight:500;">' + esc(c.category || '') + '</span></div>'
+      + '<div style="font-size:11.5px;color:var(--wa-muted);">' + esc(c.desc || '') + '</div></div>'
+      + '<label class="switch"><input type="checkbox" ' + (c.enabled ? 'checked' : '') + ' onchange="toggleCmd(\'' + esc(c.name) + '\',this.checked)" /><span class="slider"></span></label></div>';
+  }).join('') || '<div class="empty-state">No matching commands.</div>';
+}
+function toggleCmd(name, enabled) {
+  apiFetch('/api/wa/commands/toggle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: name, enabled: Boolean(enabled) })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    toast((d && d.ok) ? ('.' + name + ': ' + (enabled ? 'ON' : 'OFF')) : ((d && d.error) || 'Toggle failed'));
+  }).catch(function() { toast('Network error.'); });
+}
+
+
+// =========================================================================
+// 5 BACKGROUND THEMES + CUSTOM IMAGE WALLPAPER (PER SESSION)
+// =========================================================================
+var THEMES_LIST = [
+  { id: 'dark', name: 'Classic Dark', bg: 'radial-gradient(circle at 20% 20%, #16302b, #0b141a 70%)' },
+  { id: 'aurora', name: 'Aurora Night', bg: 'linear-gradient(135deg, #07111f, #14b8a6 55%, #4f46e5)' },
+  { id: 'forest', name: 'Forest Emerald', bg: 'linear-gradient(135deg, #06150f, #059669 60%, #14532d)' },
+  { id: 'sunset', name: 'Sunset Amber', bg: 'linear-gradient(135deg, #160a12, #ea580c 55%, #be185d)' },
+  { id: 'light', name: 'Pearl Light', bg: 'linear-gradient(135deg, #efeae2, #d9fdd3 60%, #ffffff)' }
+];
+function safeSessionKey(base) {
+  try {
+    var raw = '';
+    if (typeof ME !== 'undefined' && ME) {
+      raw = String(ME.sessionId || ME.phone || '');
+    }
+    var digits = raw.replace(/\D/g, '');
+    return base + '_' + (digits || 'default');
+  } catch (_) {
+    return base + '_default';
+  }
+}
+function getSessionStorageKey(base) {
+  return safeSessionKey(base);
+}
+function applySavedTheme() {
+  try {
+    var themeKey = safeSessionKey('aitmad_theme_id');
+    var bgKey = safeSessionKey('aitmad_custom_bg');
+    var tId = localStorage.getItem(themeKey) || localStorage.getItem('aitmad_theme_id') || 'dark';
+    document.body.setAttribute('data-theme', tId);
+    document.body.classList.toggle('light', tId === 'light');
+    var customBg = localStorage.getItem(bgKey) || localStorage.getItem('aitmad_custom_bg_default') || '';
+    var wp = document.querySelector('.chat-wallpaper');
+    if (customBg) {
+      var imgCss = 'linear-gradient(rgba(0,0,0,0.34), rgba(0,0,0,0.34)), url("' + customBg + '")';
+      document.body.classList.add('has-custom-bg');
+      document.body.style.backgroundImage = imgCss;
+      document.body.style.backgroundSize = 'cover';
+      document.body.style.backgroundPosition = 'center';
+      document.body.style.backgroundAttachment = 'fixed';
+      if (wp) wp.style.backgroundImage = imgCss;
+    } else {
+      document.body.classList.remove('has-custom-bg');
+      document.body.style.backgroundImage = '';
+      if (wp) wp.style.backgroundImage = '';
+    }
+  } catch (_) {}
+}
+function selectTheme(id) {
+  try {
+    localStorage.setItem(safeSessionKey('aitmad_theme_id'), id);
+    localStorage.setItem('aitmad_theme_id', id);
+  } catch (_) {}
+  applySavedTheme();
+  openThemesSettings();
+  toast('Theme updated!');
+}
+function onCustomBgPicked(input) {
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onloadend = function() {
+    var rawUrl = String(reader.result || '');
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var maxW = 1280, maxH = 1280;
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, maxW / w, maxH / h);
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var compressed = canvas.toDataURL('image/jpeg', 0.78);
+        localStorage.setItem(safeSessionKey('aitmad_custom_bg'), compressed);
+        applySavedTheme();
+        toast('Full-screen wallpaper applied! 🎨');
+      } catch (_) {
+        toast('Wallpaper save nahi ho saka — chhoti image try karein.');
+      }
+    };
+    img.onerror = function() { toast('Invalid image file.'); };
+    img.src = rawUrl;
+  };
+  reader.readAsDataURL(file);
+}
+function resetCustomBg() {
+  try {
+    localStorage.removeItem(safeSessionKey('aitmad_custom_bg'));
+    localStorage.removeItem('aitmad_custom_bg_default');
+  } catch (_) {}
+  applySavedTheme();
+  toast('Wallpaper reset.');
+}
+function openThemesSettings() {
+  try {
+    SETTINGS_MODE = 'themes';
+    var ov = document.getElementById('settingsOverlay');
+    if (ov) ov.classList.add('open');
+    var titleEl = document.getElementById('settingsTitle');
+    if (titleEl) titleEl.textContent = 'Themes & Wallpaper';
+    var cur = 'dark';
+    try {
+      cur = localStorage.getItem(safeSessionKey('aitmad_theme_id')) || localStorage.getItem('aitmad_theme_id') || 'dark';
+    } catch (_) {}
+    var cards = THEMES_LIST.map(function(t) {
+      return '<div class="theme-card' + (cur === t.id ? ' active' : '') + '" onclick="selectTheme(\'' + t.id + '\')">'
+        + '<div class="theme-swatch" style="background:' + t.bg + ';"></div>'
+        + '<div class="theme-name">' + esc(t.name) + (cur === t.id ? ' ✓' : '') + '</div></div>';
+    }).join('');
+    var bodyEl = document.getElementById('settingsBody');
+    if (bodyEl) {
+      bodyEl.innerHTML =
+        '<div style="padding:14px 14px 4px;font-size:13px;font-weight:700;color:var(--wa-muted);">Choose a Background Theme</div>'
+        + '<div class="theme-grid">' + cards + '</div>'
+        + '<div style="padding:12px 14px;">'
+        + '<label class="btn-primary" style="display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;text-align:center;">🖼️ Select Your Image (Custom Wallpaper)<input type="file" id="customBgInput" accept="image/*" onclick="this.value=\'\';" onchange="onCustomBgPicked(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0;" /></label>'
+        + '<button type="button" class="btn-secondary" style="color:#fca5a5;" onclick="resetCustomBg()">Reset Custom Wallpaper</button>'
+        + '</div>';
+    }
+  } catch (err) {
+    toast('Themes screen open error: ' + ((err && err.message) || 'try again'));
+  }
+}
+
+
+// =========================================================================
+// REAL-TIME SSE STREAM (INSTANT 0ms MESSAGES — NO REFRESH NEEDED!)
+// =========================================================================
+var WA_SSE = null;
+function connectWaStream() {
+  if (!WA_TOKEN || typeof EventSource === 'undefined') return;
+  try { if (WA_SSE) WA_SSE.close(); } catch (_) {}
+  try {
+    WA_SSE = new EventSource(API_BASE + '/api/wa/stream?waToken=' + encodeURIComponent(WA_TOKEN));
+    WA_SSE.addEventListener('message', function(ev) {
+      var data = null;
+      try { data = JSON.parse(ev.data || '{}'); } catch (_) { return; }
+      var jid = data && data.chat;
+      var msg = data && data.message;
+      if (!jid || !msg) return;
+      // Optimistically update chat list in 0ms before server sync!
+      try {
+        var existingIdx = CHATS.findIndex(function(c) { return c.chat === jid; });
+        var newLast = { text: msg.text || '', type: msg.type || 'text', ts: msg.ts || Date.now(), fromMe: Boolean(msg.fromMe) };
+        if (existingIdx !== -1) {
+          var existingChat = CHATS[existingIdx];
+          existingChat.lastMessage = newLast;
+          if (!msg.fromMe && jid !== ACTIVE_CHAT_JID) existingChat.unreadCount = (existingChat.unreadCount || 0) + 1;
+          CHATS.splice(existingIdx, 1);
+          CHATS.unshift(existingChat);
+        } else {
+          CHATS.unshift({
+            chat: jid,
+            title: msg.senderName || (jid.indexOf('@newsletter') !== -1 ? 'Channel' : jid.split('@')[0]),
+            isGroup: jid.indexOf('@g.us') !== -1,
+            isChannel: jid.indexOf('@newsletter') !== -1,
+            unreadCount: (!msg.fromMe && jid !== ACTIVE_CHAT_JID) ? 1 : 0,
+            lastMessage: newLast
+          });
+        }
+        renderChats();
+        renderChannels();
+        renderGroups();
+      } catch (_) {}
+      // Auto-cache incoming voice/audio even when that chat isn't currently open!
+      if (msg.mediaUrl && (String(msg.type || '').indexOf('voice') !== -1 || String(msg.type || '').indexOf('audio') !== -1 || msg.ptt)) {
+        autoCacheVoiceUrl(absUrl(msg.mediaUrl));
+      }
+      // Show in-app popup + chime + optional Capacitor LocalNotification for incoming background chats
+      if (!msg.fromMe && jid !== ACTIVE_CHAT_JID) {
+        var _sChat = CHATS.find(function(c) { return c.chat === jid; });
+        var _sName = msg.senderName || (_sChat && _sChat.title) || jid.split('@')[0];
+        var _sPrev = msg.text || (msg.type && msg.type !== 'text' ? ('[' + msg.type + ']') : 'New message');
+        notifyIncomingMessage(jid, _sName, _sPrev, msg.id || (jid + '|' + (msg.ts || Date.now())));
+      }
+      // Refresh chat list silently behind it
+      loadChats(true);
+      // If this chat is open, append instantly without waiting!
+      if (jid === ACTIVE_CHAT_JID) {
+        var exists = ACTIVE_MESSAGES.some(function(x) { return msg.id && x.id === msg.id; });
+        if (!exists) {
+          ACTIVE_MESSAGES.push(msg);
+          MSG_CACHE[jid] = ACTIVE_MESSAGES;
+          renderMessages(true);
+        }
+        // Auto-download incoming voice/audio immediately into Cache API + RAM!
+        if (msg.mediaUrl && (String(msg.type || '').indexOf('voice') !== -1 || String(msg.type || '').indexOf('audio') !== -1 || msg.ptt)) {
+          autoCacheVoiceUrl(absUrl(msg.mediaUrl));
+        }
+        // Pull full mediaUrl immediately (with fast retries) if media/voice message
+        if (msg.type && msg.type !== 'text') {
+          loadChatThread(jid, true);
+          if (!msg.mediaUrl) scheduleMediaRetry(jid);
+        }
+      }
+    });
+    WA_SSE.addEventListener('reaction', function(ev) {
+      var data = null;
+      try { data = JSON.parse(ev.data || '{}'); } catch (_) { return; }
+      if (!data || !data.chat || !data.messageId) return;
+      var rk = data.chat + '|' + data.messageId;
+      if (data.emoji) MSG_REACTIONS[rk] = data.emoji;
+      else delete MSG_REACTIONS[rk];
+      if (data.chat === ACTIVE_CHAT_JID) renderMessages(true);
+    });
+    WA_SSE.addEventListener('status', function() {
+      loadStatuses(false);
+    });
+    WA_SSE.addEventListener('chat_name', function(ev) {
+      var data = null;
+      try { data = JSON.parse(ev.data || '{}'); } catch (_) { return; }
+      if (!data || !data.chat || !data.title) return;
+      var updated = false;
+      for (var i = 0; i < CHATS.length; i++) {
+        if (CHATS[i].chat === data.chat) {
+          CHATS[i].title = data.title;
+          updated = true;
+        }
+      }
+      if (updated) {
+        try { localStorage.setItem(getSessionStorageKey('aitmad_chats_cache'), JSON.stringify(CHATS.slice(0, 80))); } catch (_) {}
+        renderChats();
+        renderChannels();
+        renderGroups();
+      }
+      var statusChanged = false;
+      for (var j = 0; j < STATUSES.length; j++) {
+        var sJid = String(STATUSES[j].participant || STATUSES[j].senderNumber || '');
+        if (sJid && data.chat.indexOf(sJid.split('@')[0]) !== -1) {
+          STATUSES[j].sender = data.title;
+          STATUSES[j].pushName = data.title;
+          statusChanged = true;
+        }
+      }
+      if (statusChanged) renderStatuses();
+    });
+    WA_SSE.onerror = function() {
+      try { WA_SSE.close(); } catch (_) {}
+      WA_SSE = null;
+      setTimeout(function() { if (WA_TOKEN) connectWaStream(); }, 4000);
+    };
+  } catch (_) {}
+}
+
+
+// ========== PROFILE PICTURE POPUP MODAL & INFO SHEET ==========
+var _activeDpJid = '';
+function openDpModal(jid, name) {
+  var m = document.getElementById('dpModal');
+  if (!m) return;
+  _activeDpJid = String(jid || '');
+  document.getElementById('dpModalName').textContent = name || jid || 'Profile';
+  var wrap = document.getElementById('dpModalImgWrap');
+  var ini = String(name || jid || 'WA').slice(0, 2).toUpperCase();
+  wrap.style.background = avatarColor(name || jid || 'WA');
+  var baseUrl = _activeDpJid ? getDpUrl(_activeDpJid) : '';
+  wrap.innerHTML = '<span>' + esc(ini) + '</span>';
+  if (baseUrl) {
+    var imgEl = document.createElement('img');
+    imgEl.alt = name || 'Profile';
+    imgEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:#000;';
+    imgEl.src = baseUrl;
+    imgEl.onload = function() {
+      if (!imgEl.naturalWidth) { imgEl.remove(); return; }
+    };
+    imgEl.onerror = function() { imgEl.remove(); };
+    wrap.appendChild(imgEl);
+    // Silently try upgrading to HD without ever hiding the preview DP!
+    var hdUrl = baseUrl + '&hd=1';
+    var hdProbe = new Image();
+    hdProbe.onload = function() {
+      if (hdProbe.naturalWidth > 0 && _activeDpJid === String(jid || '')) {
+        imgEl.src = hdUrl;
+        if (!imgEl.parentNode) wrap.appendChild(imgEl);
+      }
+    };
+    hdProbe.src = hdUrl;
+  }
+  m.classList.add('open');
+}
+function downloadHdDp() {
+  if (!_activeDpJid || !WA_TOKEN) { toast('DP available nahi hai.'); return; }
+  var hdUrl = getDpUrl(_activeDpJid) + '&hd=1&download=1';
+  var a = document.createElement('a');
+  a.href = hdUrl;
+  a.download = 'dp-HD.jpg';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast('Full HD DP download ho rahi hai... ⬇');
+}
+function closeDpModal() {
+  var m = document.getElementById('dpModal');
+  if (m) m.classList.remove('open');
+}
+function openChatInfo() {
+  if (!ACTIVE_CHAT_JID) return;
+  var c = ACTIVE_CHAT_OBJ || { chat: ACTIVE_CHAT_JID, title: ACTIVE_CHAT_JID };
+  var title = c.title || ACTIVE_CHAT_JID.split('@')[0];
+  var isCh = String(ACTIVE_CHAT_JID).indexOf('@newsletter') !== -1;
+  var isGrp = Boolean(c.isGroup || String(ACTIVE_CHAT_JID).indexOf('@g.us') !== -1);
+  document.getElementById('infoTitle').textContent = isCh ? 'Channel info' : (isGrp ? 'Group info' : 'Contact info');
+  document.getElementById('infoHeroName').textContent = title;
+  document.getElementById('infoHeroSub').textContent = isCh ? 'WhatsApp Channel' : (isGrp ? 'WhatsApp Group' : ('+' + String(ACTIVE_CHAT_JID).split('@')[0].replace(/\D/g, '')));
+  var hero = document.getElementById('infoHeroDp');
+  hero.style.background = avatarColor(title);
+  var dpUrl = getDpUrl(ACTIVE_CHAT_JID);
+  hero.innerHTML = '<span>' + esc(String(title).slice(0, 2).toUpperCase()) + '</span>' + (dpUrl ? '<img src="' + esc(dpUrl) + '" onerror="this.remove();" />' : '');
+  var voCount = ACTIVE_MESSAGES.filter(function(x) { return x.viewOnce || x.isViewOnce; }).length;
+  var vCount = ACTIVE_MESSAGES.filter(function(x) { return x.type === 'voice' || x.ptt || x.type === 'viewonce_voice'; }).length;
+  document.getElementById('infoStats').innerHTML = 'Messages loaded: <b>' + ACTIVE_MESSAGES.length + '</b><br>Voice notes: <b>' + vCount + '</b><br>① View-Once items: <b>' + voCount + '</b>';
+  document.getElementById('infoOverlay').classList.add('open');
+}
+function closeChatInfo() {
+  var el = document.getElementById('infoOverlay');
+  if (el) el.classList.remove('open');
+}
+
+// ========== WHATSAPP-STYLE SWIPE-TO-REPLY ==========
+var REPLY_TO_MSG = null;
+var _swStartX = 0, _swStartY = 0, _swCurDx = 0, _swActive = false;
+function setReplyFromEl(el) {
+  if (!el) return;
+  REPLY_TO_MSG = {
+    id: el.dataset.mid || '',
+    fromMe: el.dataset.fromme === '1',
+    sender: el.dataset.qsender || 'Message',
+    text: el.dataset.qtext || ''
+  };
+  document.getElementById('replyBarSender').textContent = 'Replying to ' + REPLY_TO_MSG.sender;
+  document.getElementById('replyBarText').textContent = REPLY_TO_MSG.text;
+  document.getElementById('replyBar').classList.remove('hidden');
+  var inp = document.getElementById('msgInput');
+  if (inp) inp.focus();
+}
+function cancelReply() {
+  REPLY_TO_MSG = null;
+  var rb = document.getElementById('replyBar');
+  if (rb) rb.classList.add('hidden');
+}
+function onBubbleTouchStart(e, el) {
+  if (!e.touches || !e.touches[0]) return;
+  _swStartX = e.touches[0].clientX;
+  _swStartY = e.touches[0].clientY;
+  _swCurDx = 0;
+  _swActive = true;
+  if (_reactHoldTimer) clearTimeout(_reactHoldTimer);
+  _reactHoldTimer = setTimeout(function() {
+    _swActive = false;
+    el.style.transform = '';
+    openReactionBarForEl(el);
+    if (navigator.vibrate) { try { navigator.vibrate(30); } catch (_) {} }
+  }, 750);
+}
+function onBubbleTouchMove(e, el) {
+  if (!_swActive || !e.touches || !e.touches[0]) return;
+  var dx = e.touches[0].clientX - _swStartX;
+  var dy = Math.abs(e.touches[0].clientY - _swStartY);
+  if (Math.abs(dx) > 10 || dy > 10) { if (_reactHoldTimer) { clearTimeout(_reactHoldTimer); _reactHoldTimer = null; } }
+  if (dy > 24 && Math.abs(dx) < 20) { _swActive = false; el.style.transform = ''; return; }
+  if (dx > 0 && dx < 95) {
+    _swCurDx = dx;
+    el.style.transform = 'translateX(' + dx + 'px)';
+  }
+}
+function onBubbleTouchEnd(e, el) {
+  if (_reactHoldTimer) { clearTimeout(_reactHoldTimer); _reactHoldTimer = null; }
+  if (!_swActive) return;
+  _swActive = false;
+  el.style.transform = '';
+  if (_swCurDx > 48) {
+    setReplyFromEl(el);
+    if (navigator.vibrate) { try { navigator.vibrate(25); } catch (_) {} }
+  }
+  _swCurDx = 0;
+}
+
+
+// ========== WHATSAPP-STYLE LONG-PRESS REACTIONS ==========
+var _reactHoldTimer = null;
+var _reactTarget = null;
+var MSG_REACTIONS = {}; // key: chat|msgId -> emoji
+
+function getReactionsForMsg(chat, msgId) {
+  var em = MSG_REACTIONS[chat + '|' + msgId];
+  return em ? [em] : [];
+}
+function openReactionBarForEl(el) {
+  if (!el || !ACTIVE_CHAT_JID) return;
+  _reactTarget = {
+    chat: ACTIVE_CHAT_JID,
+    id: el.dataset.mid || '',
+    fromMe: el.dataset.fromme === '1'
+  };
+  document.getElementById('reactMoreGrid').classList.add('hidden');
+  document.getElementById('reactBackdrop').classList.add('open');
+}
+function closeReactionBar() {
+  document.getElementById('reactBackdrop').classList.remove('open');
+  document.getElementById('reactMoreGrid').classList.add('hidden');
+  _reactTarget = null;
+}
+function toggleMoreReactions() {
+  var g = document.getElementById('reactMoreGrid');
+  if (g) g.classList.toggle('hidden');
+}
+function sendReaction(emoji) {
+  if (!_reactTarget || !_reactTarget.id) { closeReactionBar(); return; }
+  var target = _reactTarget;
+  closeReactionBar();
+  var key = target.chat + '|' + target.id;
+  if (emoji) MSG_REACTIONS[key] = emoji;
+  else delete MSG_REACTIONS[key];
+  renderMessages(true);
+  apiFetch('/api/wa/chats/react', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat: target.chat,
+      messageId: target.id,
+      emoji: emoji,
+      fromMe: Boolean(target.fromMe)
+    })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || !d.ok) {
+      toast((d && d.error) || 'Reaction send nahi ho saka.');
+    } else {
+      toast(emoji ? ('Reacted ' + emoji) : 'Reaction removed');
+    }
+  }).catch(function() {
+    toast('Reaction send nahi ho saka.');
+  });
+}
+
+// Start auto-login check immediately
+
+// =========================================================================
+// BACKGROUND CHAT CACHE PRE-WARMER (0ms INSTANT SWITCH + ZERO DELAY)
+// =========================================================================
+var _bgWarmDone = {};
+function bgPrewarmChats(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  var queued = 0;
+  for (var i = 0; i < list.length && queued < 6; i++) {
+    var c = list[i];
+    if (!c || !c.chat || c.chat === ACTIVE_CHAT_JID || String(c.chat).indexOf('@newsletter') !== -1) continue;
+    var k = c.chat;
+    if (_bgWarmDone[k] && (Date.now() - _bgWarmDone[k]) < 45000) continue;
+    _bgWarmDone[k] = Date.now();
+    queued++;
+    (function(jid, delay) {
+      setTimeout(function() {
+        apiFetch('/api/wa/chats?chat=' + encodeURIComponent(jid) + '&_=' + Date.now())
+          .then(function(r) { return r.ok ? r.json() : null; })
+          .then(function(d) {
+            if (d && d.ok && Array.isArray(d.messages)) {
+              MSG_CACHE[jid] = d.messages;
+              try { localStorage.setItem('aitmad_msgcache_' + normWaKey(jid), JSON.stringify(d.messages.slice(-30))); } catch (_) {}
+              prefetchRecentVoiceNotes(d.messages);
+            }
+          }).catch(function() {});
+      }, delay);
+    })(k, queued * 280);
+  }
+}
+
+// =========================================================================
+// CUSTOM IN-APP IMAGE VIEWER, VIDEO PLAYER & MUSIC/AUDIO PLAYER
+// =========================================================================
+var _cmImgZoom = 1;
+var _cmAudioSpeed = 1;
+var _cmActiveVid = null;
+function fmtCmSec(sec) {
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + (sec % 60);
+}
+function openCustomImageViewer(url, caption) {
+  if (!url) return;
+  _cmImgZoom = 1;
+  var el = document.getElementById('cmImageViewer');
+  var img = document.getElementById('cmImgEl');
+  var cap = document.getElementById('cmImgCap');
+  var dl = document.getElementById('cmImgDl');
+  img.src = url;
+  img.style.transform = 'scale(1)';
+  cap.textContent = caption || '';
+  cap.style.display = caption ? 'block' : 'none';
+  dl.href = url + (url.indexOf('?') === -1 ? '?' : '&') + 'download=1';
+  el.classList.add('open');
+}
+function zoomCustomImage(delta) {
+  _cmImgZoom = Math.min(4, Math.max(1, delta === 0 ? 1 : (_cmImgZoom + delta)));
+  var img = document.getElementById('cmImgEl');
+  if (img) img.style.transform = 'scale(' + _cmImgZoom + ')';
+}
+function closeCustomImageViewer() {
+  document.getElementById('cmImageViewer').classList.remove('open');
+  document.getElementById('cmImgEl').src = '';
+}
+function openCustomVideoPlayer(url, caption) {
+  if (!url) return;
+  var ov = document.getElementById('cmVideoPlayer');
+  var v = document.getElementById('cmVidEl');
+  var cap = document.getElementById('cmVidCap');
+  var dl = document.getElementById('cmVidDl');
+  _cmActiveVid = v;
+  v.src = url;
+  v.muted = false;
+  v.playbackRate = _cmAudioSpeed || 1;
+  var _spdBtn = ov.querySelector('.cm-speed');
+  if (_spdBtn) _spdBtn.textContent = (_cmAudioSpeed || 1) + 'x';
+  var _muteBtn = document.getElementById('cmVidMuteBtn');
+  if (_muteBtn) _muteBtn.textContent = '🔊';
+  var _fillInit = document.getElementById('cmVidSeekFill');
+  if (_fillInit) _fillInit.style.width = '0%';
+  var _tmInit = document.getElementById('cmVidTime');
+  if (_tmInit) _tmInit.textContent = '0:00 / 0:00';
+  cap.textContent = caption || '';
+  cap.style.display = caption ? 'block' : 'none';
+  dl.href = url + (url.indexOf('?') === -1 ? '?' : '&') + 'download=1';
+  ov.classList.add('open');
+  v.onloadedmetadata = function() {
+    var tm = document.getElementById('cmVidTime');
+    if (tm) tm.textContent = fmtCmSec(v.currentTime) + ' / ' + fmtCmSec(v.duration || 0);
+  };
+  v.ontimeupdate = function() {
+    var fill = document.getElementById('cmVidSeekFill');
+    var tm = document.getElementById('cmVidTime');
+    if (fill && v.duration) fill.style.width = ((v.currentTime / v.duration) * 100).toFixed(1) + '%';
+    if (tm) tm.textContent = fmtCmSec(v.currentTime) + ' / ' + fmtCmSec(v.duration || 0);
+  };
+  v.onended = function() { document.getElementById('cmVidPlayBtn').textContent = '▶'; };
+  v.play().then(function() {
+    document.getElementById('cmVidPlayBtn').textContent = '⏸';
+  }).catch(function() {
+    document.getElementById('cmVidPlayBtn').textContent = '▶';
+  });
+}
+function toggleCustomVideoPlay() {
+  var v = document.getElementById('cmVidEl');
+  var b = document.getElementById('cmVidPlayBtn');
+  if (!v) return;
+  if (v.paused) { v.play().catch(function(){}); b.textContent = '⏸'; }
+  else { v.pause(); b.textContent = '▶'; }
+}
+function toggleCustomVideoMute() {
+  var v = document.getElementById('cmVidEl');
+  var b = document.getElementById('cmVidMuteBtn');
+  if (!v) return;
+  v.muted = !v.muted;
+  b.textContent = v.muted ? '🔇' : '🔊';
+}
+function seekCustomVideo(ev) {
+  var v = document.getElementById('cmVidEl');
+  if (!v || !v.duration || !ev.currentTarget) return;
+  var r = ev.currentTarget.getBoundingClientRect();
+  var pct = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  v.currentTime = pct * v.duration;
+}
+function cycleVideoSpeed(btn) {
+  var speeds = [1, 1.5, 2];
+  var next = speeds[(speeds.indexOf(_cmAudioSpeed) + 1) % speeds.length];
+  _cmAudioSpeed = next;
+  var v = document.getElementById('cmVidEl');
+  if (v) v.playbackRate = next;
+  if (btn) btn.textContent = next + 'x';
+}
+function closeCustomVideoPlayer() {
+  var v = document.getElementById('cmVidEl');
+  if (v) { v.pause(); v.src = ''; }
+  document.getElementById('cmVideoPlayer').classList.remove('open');
+}
+function toggleSvCustomVid() { var v = document.getElementById('svCustomVid'); if (v) { if (v.paused) v.play(); else v.pause(); } }
+function toggleSvActiveVid() { var v = document.getElementById('svActiveVid'); if (v) { if (v.paused) v.play(); else v.pause(); } }
+
+function playCustomMusic(id, url) {
+  var btn = document.getElementById('btn_' + id);
+  if (CURRENT_AUDIO && CURRENT_AUDIO_ID === id) {
+    if (CURRENT_AUDIO.paused) { CURRENT_AUDIO.play().catch(function(){}); if (btn) btn.textContent = '⏸'; }
+    else { CURRENT_AUDIO.pause(); if (btn) btn.textContent = '▶'; }
+    return;
+  }
+  if (CURRENT_AUDIO) {
+    try { CURRENT_AUDIO.pause(); } catch (_) {}
+    var oldBtn = document.getElementById('btn_' + CURRENT_AUDIO_ID);
+    if (oldBtn) oldBtn.textContent = '▶';
+  }
+  if (btn) btn.textContent = '⏳';
+  var _startMusic = function(srcUrl) {
+  var a = new Audio(srcUrl);
+  a.playbackRate = _cmAudioSpeed || 1;
+  CURRENT_AUDIO = a;
+  CURRENT_AUDIO_ID = id;
+  a.ontimeupdate = function() {
+    var fill = document.getElementById('fill_' + id);
+    var tm = document.getElementById('dur_' + id);
+    if (fill && a.duration && isFinite(a.duration)) fill.style.width = ((a.currentTime / a.duration) * 100).toFixed(1) + '%';
+    if (tm) tm.textContent = fmtCmSec(a.currentTime) + (a.duration && isFinite(a.duration) ? (' / ' + fmtCmSec(a.duration)) : '');
+  };
+  a.onended = function() {
+    if (btn) btn.textContent = '▶';
+    var fill = document.getElementById('fill_' + id);
+    if (fill) fill.style.width = '0%';
+  };
+  a.play().then(function() { if (btn) btn.textContent = '⏸'; }).catch(function() {
+    if (btn) btn.textContent = '▶';
+    toast('Audio play nahi hua — ⬇ se download karein.');
+  });
+  };
+  if (VOICE_BLOB_CACHE[url]) _startMusic(VOICE_BLOB_CACHE[url]);
+  else autoCacheVoiceUrl(url).then(function(u) { _startMusic(u || url); });
+}
+function seekCustomAudio(ev, id) {
+  if (!CURRENT_AUDIO || CURRENT_AUDIO_ID !== id || !CURRENT_AUDIO.duration) return;
+  var r = ev.currentTarget.getBoundingClientRect();
+  var pct = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width));
+  CURRENT_AUDIO.currentTime = pct * CURRENT_AUDIO.duration;
+}
+function cycleVoiceSpeed(btn) {
+  var speeds = [1, 1.5, 2];
+  _cmAudioSpeed = speeds[(speeds.indexOf(_cmAudioSpeed) + 1) % speeds.length];
+  if (CURRENT_AUDIO) CURRENT_AUDIO.playbackRate = _cmAudioSpeed;
+  if (btn) btn.textContent = _cmAudioSpeed + 'x';
+}
+
+tryAutoLogin();
+</script>
+
+<!-- ========== PROFILE PICTURE POPUP MODAL ========== -->
+<div class="dp-modal" id="dpModal" onclick="if(event.target===this)closeDpModal()">
+  <div class="dp-modal-card">
+    <div class="dp-modal-hdr">
+      <span id="dpModalName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Profile</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button type="button" id="dpDownloadHdBtn" onclick="downloadHdDp()" title="Download HD DP" style="border:none;background:rgba(37,211,102,0.22);color:#7ef2a6;border:1px solid rgba(37,211,102,0.5);border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;">⬇ HD</button>
+        <button type="button" onclick="closeDpModal()" style="border:none;background:transparent;color:#fff;font-size:18px;cursor:pointer;">✕</button>
+      </div>
+    </div>
+    <div class="dp-modal-img-wrap" id="dpModalImgWrap">WA</div>
+  </div>
+</div>
+
+<!-- ========== CONTACT / GROUP / CHANNEL INFO SHEET ========== -->
+<div class="overlay info-overlay" id="infoOverlay">
+  <header class="app-hdr">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="icon-btn" onclick="closeChatInfo()">←</button>
+      <div style="font-size:17px;font-weight:700;" id="infoTitle">Contact info</div>
+    </div>
+  </header>
+  <div style="flex:1;overflow-y:auto;padding-bottom:24px;">
+    <div class="info-hero">
+      <div class="info-hero-dp" id="infoHeroDp" onclick="openDpModal(ACTIVE_CHAT_JID, (ACTIVE_CHAT_OBJ&&ACTIVE_CHAT_OBJ.title)||ACTIVE_CHAT_JID)">WA</div>
+      <div id="infoHeroName" style="font-size:20px;font-weight:700;text-align:center;">Chat</div>
+      <div id="infoHeroSub" style="font-size:13px;color:var(--wa-muted);margin-top:4px;text-align:center;"></div>
+    </div>
+    <div class="info-card">
+      <div style="font-size:12px;color:var(--wa-green);font-weight:700;margin-bottom:6px;">Details</div>
+      <div id="infoStats" style="font-size:13.5px;color:var(--wa-text);line-height:1.7;"></div>
+    </div>
+    <div class="info-card" style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" onclick="closeChatInfo();launchCall('voice');" style="border:none;background:rgba(37,211,102,0.14);color:var(--wa-green);padding:10px;border-radius:10px;font-weight:700;cursor:pointer;">📞 Voice Call</button>
+      <button type="button" onclick="closeChatInfo();launchCall('video');" style="border:none;background:rgba(83,189,235,0.14);color:#53bdeb;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;">📹 Video Call</button>
+      <button type="button" onclick="clearCurrentChat();closeChatInfo();" style="border:none;background:rgba(239,68,68,0.14);color:#ef4444;padding:10px;border-radius:10px;font-weight:700;cursor:pointer;">🗑 Clear Chat</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== WHATSAPP-STYLE LONG-PRESS REACTION BAR ========== -->
+<div class="react-backdrop" id="reactBackdrop" onclick="if(event.target===this)closeReactionBar()">
+  <div class="react-bar-wrap">
+    <div class="react-bar">
+      <button type="button" class="react-btn" onclick="sendReaction('👍')">👍</button>
+      <button type="button" class="react-btn" onclick="sendReaction('❤️')">❤️</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😂')">😂</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😮')">😮</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😢')">😢</button>
+      <button type="button" class="react-btn" onclick="sendReaction('🙏')">🙏</button>
+      <button type="button" class="react-btn react-plus" onclick="toggleMoreReactions()" title="More emojis">+</button>
+    </div>
+    <div class="react-more-grid hidden" id="reactMoreGrid">
+      <button type="button" class="react-btn" onclick="sendReaction('🔥')">🔥</button>
+      <button type="button" class="react-btn" onclick="sendReaction('🎉')">🎉</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😍')">😍</button>
+      <button type="button" class="react-btn" onclick="sendReaction('👏')">👏</button>
+      <button type="button" class="react-btn" onclick="sendReaction('💯')">💯</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😎')">😎</button>
+      <button type="button" class="react-btn" onclick="sendReaction('🤝')">🤝</button>
+      <button type="button" class="react-btn" onclick="sendReaction('🥰')">🥰</button>
+      <button type="button" class="react-btn" onclick="sendReaction('😭')">😭</button>
+      <button type="button" class="react-btn" onclick="sendReaction('🤔')">🤔</button>
+      <button type="button" class="react-btn" onclick="sendReaction('⚡')">⚡</button>
+      <button type="button" class="react-btn" onclick="sendReaction('')" title="Remove reaction" style="font-size:15px;">✕</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========== CUSTOM IN-APP IMAGE VIEWER ========== -->
+<div class="cm-viewer" id="cmImageViewer" onclick="if(event.target===this)closeCustomImageViewer()">
+  <div class="cm-hdr">
+    <button type="button" class="cm-btn" onclick="closeCustomImageViewer()">←</button>
+    <div class="cm-title">Image Viewer</div>
+    <button type="button" class="cm-btn" onclick="zoomCustomImage(0.5)" title="Zoom In">+</button>
+    <button type="button" class="cm-btn" onclick="zoomCustomImage(-0.5)" title="Zoom Out">−</button>
+    <a class="cm-btn" id="cmImgDl" download title="Download" style="text-decoration:none;">⬇</a>
+  </div>
+  <div class="cm-body"><div class="cm-img-wrap" id="cmImgWrap" ondblclick="zoomCustomImage(_cmImgZoom>1?0:1)"><img id="cmImgEl" src="" alt="Image" /></div></div>
+  <div class="cm-foot"><div id="cmImgCap" style="text-align:center;font-size:13.5px;display:none;"></div></div>
+</div>
+
+<!-- ========== CUSTOM IN-APP VIDEO PLAYER ========== -->
+<div class="cm-viewer" id="cmVideoPlayer" onclick="if(event.target===this)closeCustomVideoPlayer()">
+  <div class="cm-hdr">
+    <button type="button" class="cm-btn" onclick="closeCustomVideoPlayer()">←</button>
+    <div class="cm-title">Video Player</div>
+    <button type="button" class="cm-speed" onclick="cycleVideoSpeed(this)">1x</button>
+    <a class="cm-btn" id="cmVidDl" download title="Download" style="text-decoration:none;">⬇</a>
+  </div>
+  <div class="cm-body"><video id="cmVidEl" class="cm-video-el" playsinline onclick="toggleCustomVideoPlay()"></video></div>
+  <div class="cm-foot">
+    <div id="cmVidCap" style="text-align:center;font-size:13.5px;display:none;"></div>
+    <div class="cm-controls">
+      <button type="button" class="cm-btn primary" id="cmVidPlayBtn" onclick="toggleCustomVideoPlay()">▶</button>
+      <div class="cm-seek" onclick="seekCustomVideo(event)"><div class="cm-seek-fill" id="cmVidSeekFill"></div></div>
+      <span class="cm-time" id="cmVidTime">0:00 / 0:00</span>
+      <button type="button" class="cm-btn" id="cmVidMuteBtn" onclick="toggleCustomVideoMute()">🔊</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// 1. AUTHENTICATED BLOB DOWNLOAD INTERCEPTOR (WITH FALLBACK)
+// =========================================================================
+(function() {
+  function parseContentDispositionFilename(headerVal, fallbackUrl, explicitAttr) {
+    if (headerVal) {
+      var mUtf = /filename\*\s*=\s*(?:UTF-8''|utf-8'')([^;\r\n]+)/i.exec(headerVal);
+      if (mUtf && mUtf[1]) {
+        try { return decodeURIComponent(mUtf[1].trim().replace(/^["']|["']$/g, '')); } catch (_) {}
+      }
+      var mPlain = /filename\s*=\s*(?:"([^"]+)"|'([^']+)'|([^;\r\n]+))/i.exec(headerVal);
+      if (mPlain) {
+        var found = (mPlain[1] || mPlain[2] || mPlain[3] || '').trim();
+        if (found) return found;
+      }
+    }
+    if (explicitAttr && explicitAttr.trim()) return explicitAttr.trim();
+    try {
+      var u = new URL(fallbackUrl, location.href);
+      var seg = (u.pathname.split('/').pop() || '').trim();
+      if (seg && seg.indexOf('.') !== -1) return decodeURIComponent(seg);
+    } catch (_) {}
+    return 'download-' + Date.now();
+  }
+
+  function fallbackOpenDownload(url) {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+      try {
+        window.Capacitor.Plugins.Browser.open({ url: url });
+        return;
+      } catch (_) {}
+    }
+    location.href = url;
+  }
+
+  document.addEventListener('click', function(e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.dataset.skipBlobIntercept === '1') return;
+    var rawAttr = a.getAttribute('href') || '';
+    var isDownload = (rawAttr.indexOf('download=1') !== -1 || a.hasAttribute('download'));
+    if (!isDownload) return;
+    // Allow already-created blob: or data: URLs to proceed normally
+    if (/^(blob:|data:)/i.test(rawAttr)) return;
+
+    e.preventDefault();
+    var targetUrl = a.href;
+    var explicitName = a.getAttribute('download') || '';
+    if (typeof toast === 'function') toast('Downloading...');
+
+    var headers = {};
+    if (typeof WA_TOKEN !== 'undefined' && WA_TOKEN) {
+      headers['Authorization'] = 'Bearer ' + WA_TOKEN;
+      headers['x-wa-token'] = WA_TOKEN;
+    }
+
+    fetch(targetUrl, { headers: headers }).then(function(resp) {
+      if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'error'));
+      var cd = resp.headers && resp.headers.get ? (resp.headers.get('Content-Disposition') || '') : '';
+      var filename = parseContentDispositionFilename(cd, targetUrl, explicitName);
+      return resp.blob().then(function(blob) {
+        if (!blob || blob.size === 0) throw new Error('Empty file');
+        var mime = (blob.type || (resp.headers && resp.headers.get && resp.headers.get('Content-Type')) || 'application/octet-stream').split(';')[0].trim();
+        // Ensure filename has a valid extension so Android Gallery detects photos/videos
+        if (filename.indexOf('.') === -1) {
+          var extMap = {
+            'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/png': '.png',
+            'image/webp': '.webp', 'image/gif': '.gif',
+            'video/mp4': '.mp4', 'video/webm': '.webm', 'video/3gpp': '.3gp',
+            'audio/mpeg': '.mp3', 'audio/ogg': '.ogg', 'audio/opus': '.opus',
+            'audio/mp4': '.m4a', 'audio/wav': '.wav', 'application/pdf': '.pdf'
+          };
+          if (extMap[mime]) filename += extMap[mime];
+        }
+        // Try native Android / Capacitor bridge first so file goes into MediaStore / Downloads + Gallery
+        var hasNativeSaver = (
+          (window.AitmadNativeHelper && typeof window.AitmadNativeHelper.saveToDownloads === 'function') ||
+          (window.AndroidBridge && typeof window.AndroidBridge.saveBase64ToDownloads === 'function') ||
+          (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem && typeof window.Capacitor.Plugins.Filesystem.writeFile === 'function')
+        );
+        if (hasNativeSaver) {
+          return new Promise(function(resolve) {
+            var reader = new FileReader();
+            reader.onloadend = function() {
+              var dataUrl = String(reader.result || '');
+              var idx = dataUrl.indexOf('base64,');
+              var b64 = idx !== -1 ? dataUrl.slice(idx + 7) : '';
+              var done = false;
+              if (b64 && window.AitmadNativeHelper && typeof window.AitmadNativeHelper.saveToDownloads === 'function') {
+                Promise.resolve(window.AitmadNativeHelper.saveToDownloads(b64, filename, mime)).then(function(ok) {
+                  if (ok) {
+                    if (typeof toast === 'function') toast('Saved in Gallery / Downloads: ' + filename);
+                    resolve(true);
+                  } else {
+                    resolve(false);
+                  }
+                }).catch(function() { resolve(false); });
+                done = true;
+              }
+              if (!done && b64 && window.AndroidBridge && typeof window.AndroidBridge.saveBase64ToDownloads === 'function') {
+                try {
+                  var ok2 = window.AndroidBridge.saveBase64ToDownloads(b64, filename, mime);
+                  if (ok2) {
+                    if (typeof toast === 'function') toast('Saved in Gallery / Downloads: ' + filename);
+                    resolve(true); return;
+                  }
+                } catch (_) {}
+              }
+              if (!done) resolve(false);
+            };
+            reader.onerror = function() { resolve(false); };
+            reader.readAsDataURL(blob);
+          }).then(function(savedByNative) {
+            if (savedByNative) return;
+            var blobUrl = URL.createObjectURL(blob);
+            var tmp = document.createElement('a');
+            tmp.href = blobUrl;
+            tmp.download = filename;
+            tmp.dataset.skipBlobIntercept = '1';
+            tmp.style.display = 'none';
+            document.body.appendChild(tmp);
+            tmp.click();
+            setTimeout(function() {
+              try { document.body.removeChild(tmp); } catch (_) {}
+              try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+            }, 2500);
+            if (typeof toast === 'function') toast('Saved in Downloads: ' + filename);
+          });
+        }
+        var blobUrl = URL.createObjectURL(blob);
+        var tmp = document.createElement('a');
+        tmp.href = blobUrl;
+        tmp.download = filename;
+        tmp.dataset.skipBlobIntercept = '1';
+        tmp.style.display = 'none';
+        document.body.appendChild(tmp);
+        tmp.click();
+        setTimeout(function() {
+          try { document.body.removeChild(tmp); } catch (_) {}
+          try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+        }, 2500);
+        if (typeof toast === 'function') toast('Saved in Downloads: ' + filename);
+      });
+    }).catch(function() {
+      if (typeof toast === 'function') toast('Opening download externally...');
+      fallbackOpenDownload(targetUrl);
+    });
+  }, true);
+})();
+
+// =========================================================================
+// 2. MOBILE DOUBLE-TAP ZOOM FOR CUSTOM IMAGE VIEWER
+// =========================================================================
+(function() {
+  var wrap = document.getElementById('cmImgWrap');
+  if (!wrap) return;
+  var lastTap = 0;
+  wrap.addEventListener('touchend', function(e) {
+    if (e.touches && e.touches.length > 0) return;
+    var now = Date.now();
+    if (now - lastTap > 0 && now - lastTap < 300) {
+      e.preventDefault();
+      if (typeof zoomCustomImage === 'function') {
+        zoomCustomImage(_cmImgZoom > 1 ? 0 : 1);
+      }
+      lastTap = 0;
+    } else {
+      lastTap = now;
+    }
+  }, { passive: false });
+})();
+
+// =========================================================================
+// 3. IN-APP MESSAGE POPUPS, WEB AUDIO API CHIME & LOCAL NOTIFICATIONS
+// =========================================================================
+function unlockNotifyAudio() {
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_audioCtx) _audioCtx = new AC();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(function() {});
+  } catch (_) {}
+}
+document.addEventListener('click', unlockNotifyAudio, { once: true, passive: true });
+document.addEventListener('touchstart', unlockNotifyAudio, { once: true, passive: true });
+
+function playNotifyChime() {
+  try {
+    if (document.hidden) return;
+    if (localStorage.getItem('aitmad_notify_muted') === 'true') return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!_audioCtx) _audioCtx = new AC();
+    if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(function() {});
+    var ctx = _audioCtx;
+    var now = ctx.currentTime;
+    // Short pleasant two-tone chime (no external audio file required)
+    var freqs = [587.33, 880.0];
+    for (var i = 0; i < freqs.length; i++) {
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freqs[i], now + i * 0.09);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.09 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.26);
+    }
+  } catch (_) {}
+}
+
+function triggerOutsideNotification(title, body, jid) {
+  try {
+    var safeTitle = String(title || 'New Message');
+    var safeBody = String(body || 'New message received');
+    // a) Android / MT Manager WebView JS bridge
+    if (window.AndroidBridge && typeof window.AndroidBridge.showNotification === 'function') {
+      try {
+        window.AndroidBridge.showNotification(safeTitle, safeBody);
+      } catch (_) {}
+    }
+    // b) Capacitor LocalNotifications plugin
+    var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN || typeof LN.schedule !== 'function') return;
+    var doSchedule = function() {
+      try {
+        LN.schedule({
+          notifications: [{
+            id: Math.floor((Date.now() % 2000000000) + Math.random() * 1000),
+            title: safeTitle,
+            body: safeBody,
+            extra: { chat: String(jid || '') }
+          }]
+        });
+      } catch (_) {}
+    };
+    if (!_localNotifPermAsked && typeof LN.requestPermissions === 'function') {
+      _localNotifPermAsked = true;
+      Promise.resolve(LN.requestPermissions()).then(function(res) {
+        if (!res || res.display === 'granted' || res.display === 'prompt') doSchedule();
+      }).catch(function() {});
+    } else {
+      doSchedule();
+    }
+  } catch (_) {}
+}
+
+function hideMsgPopup() {
+  var el = document.getElementById('msgPopupBanner');
+  if (el) el.classList.remove('open');
+  if (_msgPopupTimer) { clearTimeout(_msgPopupTimer); _msgPopupTimer = null; }
+}
+
+function onMsgPopupClick() {
+  var target = _msgPopupJid;
+  hideMsgPopup();
+  if (target && typeof openChat === 'function') openChat(target);
+}
+
+function notifyIncomingMessage(jid, senderName, preview, msgId) {
+  if (!jid || jid === ACTIVE_CHAT_JID) return;
+  if (typeof isChatMuted === 'function' && isChatMuted(jid)) return;
+  if (localStorage.getItem('aitmad_notify_muted') === 'true') return;
+
+  var dedupeKey = String(msgId || (jid + '|' + (preview || '').slice(0, 40)));
+  if (_notifiedMsgIds[dedupeKey]) return;
+  _notifiedMsgIds[dedupeKey] = 1;
+  _notifiedMsgQueue.push(dedupeKey);
+  if (_notifiedMsgQueue.length > 200) {
+    var oldKey = _notifiedMsgQueue.shift();
+    delete _notifiedMsgIds[oldKey];
+  }
+
+  var safeSender = String(senderName || 'WhatsApp');
+  var safePrev = String(preview || 'New message').replace(/\s+/g, ' ').trim();
+  if (safePrev.length > 100) safePrev = safePrev.slice(0, 97) + '...';
+
+  // Always try native LocalNotifications safely inside try/catch when hidden or on native
+  if (document.hidden || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
+    triggerOutsideNotification(safeSender, safePrev, jid);
+  }
+
+  // Respect document.hidden for in-app banner & Web Audio chime
+  if (!document.hidden) {
+    _msgPopupJid = jid;
+    var el = document.getElementById('msgPopupBanner');
+    var ic = document.getElementById('msgPopupIcon');
+    var sn = document.getElementById('msgPopupSender');
+    var pv = document.getElementById('msgPopupPrev');
+    if (el && sn && pv) {
+      sn.textContent = safeSender;
+      pv.textContent = safePrev;
+      if (ic) ic.textContent = safeSender.replace(/[^a-zA-Z0-9؀-ۿ ]/g, '').trim().slice(0, 2).toUpperCase() || '💬';
+      el.classList.add('open');
+      if (_msgPopupTimer) clearTimeout(_msgPopupTimer);
+      _msgPopupTimer = setTimeout(hideMsgPopup, 4200);
+    }
+    playNotifyChime();
+  }
+}
+</script>
+
+
+</body>
+</html>
